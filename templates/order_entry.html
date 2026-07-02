@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% block title %}Lab Order Entry – LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Step indicator */
+  .step-indicator { display:flex; gap:0; margin-bottom:24px; }
+  .step-item {
+    display:flex; align-items:center; gap:10px;
+    flex:1; padding:14px 18px;
+    background:var(--surface); border:1px solid var(--border);
+    position:relative; transition:var(--tr);
+  }
+  .step-item:first-child { border-radius:var(--radius) 0 0 var(--radius); }
+  .step-item:last-child  { border-radius:0 var(--radius) var(--radius) 0; }
+  .step-item + .step-item { border-left:none; }
+  .step-num {
+    width:28px; height:28px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.78rem; font-weight:800; flex-shrink:0;
+    background:var(--surface-3); color:var(--text-muted);
+    border:2px solid var(--border); transition:var(--tr);
+  }
+  .step-text { font-size:0.82rem; font-weight:600; color:var(--text-muted); transition:var(--tr); }
+  .step-item.active { background:#EFF6FF; border-color:#BFDBFE; }
+  .step-item.active .step-num { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .step-item.active .step-text { color:#1D4ED8; }
+  .step-item.done { background:#F0FDF4; border-color:#BBF7D0; }
+  .step-item.done .step-num { background:#10B981; border-color:#10B981; color:#fff; }
+  .step-item.done .step-text { color:#065F46; }
+
+  /* Patient suggestion dropdown */
+  .suggest-dropdown {
+    position:absolute; background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; box-shadow:var(--shadow-lg);
+    z-index:1000; max-height:220px; overflow-y:auto; width:100%; top:calc(100% + 6px); left:0;
+    animation:slideDown 0.18s ease;
+  }
+  .suggest-item {
+    padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--border);
+    transition:var(--tr); font-size:0.85rem;
+  }
+  .suggest-item:last-child { border-bottom:none; }
+  .suggest-item:hover { background:var(--surface-2); }
+  .suggest-empty { padding:14px; text-align:center; color:var(--text-muted); font-size:0.82rem; }
+
+  /* Selected patient strip */
+  .selected-patient {
+    display:flex; align-items:center; gap:14px;
+    background:linear-gradient(90deg,#EFF6FF,#F0FDF4);
+    border:1px solid #BFDBFE; border-radius:12px;
+    padding:14px 18px; margin-top:14px;
+    animation:fadeUp 0.25s ease;
+  }
+  .sp-avatar {
+    width:44px;height:44px;border-radius:50%;
+    background:linear-gradient(135deg,#3B82F6,#8B5CF6);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:0.9rem;flex-shrink:0;
+  }
+  .sp-name { font-weight:700; font-size:0.93rem; color:var(--text-primary); }
+  .sp-meta { font-size:0.78rem; color:var(--text-secondary); margin-top:2px; }
+
+  /* Test grid */
+  .test-grid-item {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px; background:var(--surface-2);
+    border:1px solid var(--border); border-radius:10px;
+    border-left:4px solid var(--accent); margin-bottom:8px;
+    animation:fadeUp 0.25s ease backwards;
+    transition:var(--tr);
+  }
+  .test-grid-item:hover { box-shadow:var(--shadow-sm); }
+  .test-num { font-size:0.72rem;font-weight:700;color:var(--text-muted);width:22px; }
+  .test-code { font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:700;background:#EFF6FF;color:#1D4ED8;padding:2px 7px;border-radius:5px; }
+  .test-name { font-weight:600;font-size:0.875rem;color:var(--text-primary); }
+  .test-meta { font-size:0.75rem;color:var(--text-muted); }
+  .btn-remove-test {
+    width:28px;height:28px;border-radius:6px;border:1px solid #FECACA;
+    background:#FEF2F2;color:#EF4444;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:var(--tr);flex-shrink:0;
+  }
+  .btn-remove-test:hover { background:#FEE2E2;border-color:#FCA5A5; }
+
+  /* Notes area */
+  .notes-textarea {
+    width:100%;padding:10px 14px;
+    border:1.5px solid var(--border);border-radius:10px;
+    font-size:0.875rem;font-family:inherit;
+    background:var(--surface);color:var(--text-primary);
+    resize:vertical;min-height:80px;outline:none;transition:var(--tr);
+  }
+  .notes-textarea:focus { border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-hero animate-fade-up">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="hero-icon" style="background:rgba(139,92,246,0.18);">
+        <i class="bi bi-clipboard-plus" style="color:#A78BFA;font-size:1.2rem;"></i>
+      </div>
+      <div>
+        <div class="page-hero-title">Lab Order Entry</div>
+        <div class="page-hero-sub">Select patient, add tests, and save the order</div>
+      </div>
+    </div>
+    <a href="/orders/phlebotomist/" class="btn-lis btn-secondary-lis"><i class="bi bi-list-check"></i> Worklist</a>
+  </div>
+</div>
+
+<!-- Step Indicator -->
+<div class="step-indicator animate-fade-up delay-1">
+  <div class="step-item active" id="step1-ind">
+    <div class="step-num">1</div>
+    <div class="step-text">Select Patient</div>
+  </div>
+  <div class="step-item" id="step2-ind">
+    <div class="step-num">2</div>
+    <div class="step-text">Add Tests</div>
+  </div>
+  <div class="step-item" id="step3-ind">
+    <div class="step-num">3</div>
+    <div class="step-text">Review & Save</div>
+  </div>
+</div>
+
+<!-- Step 1: Patient -->
+<div class="card-modern animate-fade-up delay-2" style="margin-bottom:16px;overflow:visible;">
+  <div class="card-header-modern">
+    <div class="card-header-title">
+      <i class="bi bi-person-search"></i> Step 1 — Select Patient
+    </div>
+    <span id="patientCheckmark" style="display:none;color:var(--accent-green);font-size:1rem;"><i class="bi bi-check-circle-fill"></i></span>
+  </div>
+  <div style="padding:18px 20px;">
+    <div style="position:relative;">
+      <div class="input-icon-wrap">
+        <i class="bi bi-search in-icon"></i>
+        <input type="text" class="lis-input" id="patientSearch" placeholder="Search by MRN or patient name…">
+      </div>
+      <div id="patientSuggestions" class="suggest-dropdown" style="display:none;"></div>
+    </div>
+    <div id="selectedPatientInfo" style="display:none;">
+      <div class="selected-patient">
+        <div class="sp-avatar" id="spAvatar">?</div>
+        <div style="flex:1;">
+          <div class="sp-name" id="selPatientName"></div>
+          <div class="sp-meta">
+            <span class="mrn-tag" id="selMrn"></span>
+            &nbsp;·&nbsp; Age: <span id="selAge"></span>
+            &nbsp;·&nbsp; <span id="selGender"></span>
+          </div>
+        </div>
+        <button class="btn-lis btn-secondary-lis btn-sm-lis" id="changePatient">Change</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 2: Tests -->
+<div class="card-modern animate-fade-up delay-3" style="margin-bottom:16px;overflow:visible;">
+  <div class="card-header-modern">
+    <div class="card-header-title"><i class="bi bi-flask"></i> Step 2 — Add Tests</div>
+  </div>
+  <div style="padding:18px 20px;">
+    <div style="position:relative;">
+      <div class="input-icon-wrap">
+        <i class="bi bi-search in-icon"></i>
+        <input type="text" class="lis-input" id="assaySearch" placeholder="Type assay code or name…">
+      </div>
+      <div id="assaySuggestions" class="suggest-dropdown" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 3: Summary -->
+<div class="card-modern animate-fade-up delay-4" style="margin-bottom:16px;">
+  <div class="card-header-modern">
+    <div class="card-header-title">
+      <i class="bi bi-list-check"></i> Step 3 — Order Summary
+      <span id="lineCount" style="background:var(--surface-3);color:var(--text-muted);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;">0 tests</span>
+    </div>
+  </div>
+  <div style="padding:18px 20px;">
+    <div id="orderGrid">
+      <div class="empty-state" style="padding:32px;">
+        <i class="bi bi-inbox empty-icon"></i>
+        <div class="empty-title">No tests added yet</div>
+        <div class="empty-sub">Search and select tests above to add them</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clinical Notes -->
+<div class="card-modern animate-fade-up delay-4" style="margin-bottom:20px;">
+  <div class="card-header-modern">
+    <div class="card-header-title"><i class="bi bi-journal-text"></i> Clinical Notes <span style="font-weight:400;color:var(--text-muted);font-size:0.78rem;">(Optional)</span></div>
+  </div>
+  <div style="padding:18px 20px;">
+    <textarea class="notes-textarea" id="orderNotes" placeholder="Special instructions or clinical context for the laboratory…"></textarea>
+  </div>
+</div>
+
+<!-- Save bar -->
+<div style="display:flex;gap:10px;align-items:center;" class="animate-fade-up delay-4">
+  <button class="btn-lis btn-success-lis" id="saveOrderBtn" disabled>
+    <i class="bi bi-save"></i> Save Order
+  </button>
+  <button class="btn-lis btn-secondary-lis" id="clearOrderBtn">
+    <i class="bi bi-x-circle"></i> Clear All
+  </button>
+  <span id="saveHint" style="font-size:0.78rem;color:var(--text-muted);margin-left:4px;">
+    Select a patient and add at least one test to save
+  </span>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="font-weight:700;font-size:1rem;display:flex;align-items:center;gap:8px;">
+          <i class="bi bi-clipboard-check" style="color:var(--accent);"></i> Confirm Order
+        </h5>
+      </div>
+      <div class="modal-body" id="confirmBody"></div>
+      <div class="modal-footer" style="gap:8px;">
+        <button class="btn-lis btn-secondary-lis" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-lis btn-success-lis" id="confirmSaveBtn">
+          <i class="bi bi-check2-circle"></i> Confirm & Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedPatient = null, orderLines = [], patientDebounce, assayDebounce;
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value||'';
+
+function updateSteps() {
+    const hasPatient = !!selectedPatient;
+    const hasTests = orderLines.length > 0;
+    document.getElementById('step1-ind').className = 'step-item ' + (hasPatient ? 'done' : 'active');
+    document.getElementById('step2-ind').className = 'step-item ' + (hasTests ? 'done' : hasPatient ? 'active' : '');
+    document.getElementById('step3-ind').className = 'step-item ' + (hasPatient && hasTests ? 'active' : '');
+    document.getElementById('patientCheckmark').style.display = hasPatient ? '' : 'none';
+    document.getElementById('saveOrderBtn').disabled = !hasPatient || !hasTests;
+    document.getElementById('saveHint').style.display = (!hasPatient || !hasTests) ? '' : 'none';
+}
+
+// Patient search
+document.getElementById('patientSearch').addEventListener('input', function () {
+    clearTimeout(patientDebounce);
+    const q = this.value.trim();
+    if (q.length < 1) { hideDrop('patientSuggestions'); return; }
+    patientDebounce = setTimeout(() => searchPatients(q), 300);
+});
+
+async function searchPatients(q) {
+    const resp = await fetch(`/api/v1/patients/?search=${encodeURIComponent(q)}`,{headers:{'Authorization':'Bearer '+accessToken}});
+    const data = await resp.json();
+    const div = document.getElementById('patientSuggestions');
+    const results = data.results||[];
+    if (!results.length) {
+        div.innerHTML = '<div class="suggest-empty"><i class="bi bi-search"></i> No patients found</div>';
+    } else {
+        div.innerHTML = results.map(p => `
+            <div class="suggest-item" onclick="selectPatient(${JSON.stringify(p).replace(/"/g,'&quot;')})">
+                <strong>${p.mrn}</strong> — ${p.patient_name}
+                <span style="color:var(--text-muted);font-size:0.78rem;margin-left:8px;">${p.age}y · ${p.gender}</span>
+            </div>`).join('');
+    }
+    div.style.display = 'block';
+}
+
+function selectPatient(p) {
+    selectedPatient = p;
+    hideDrop('patientSuggestions');
+    document.getElementById('patientSearch').value = p.patient_name;
+    document.getElementById('spAvatar').textContent = (p.patient_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('selPatientName').textContent = p.patient_name;
+    document.getElementById('selMrn').textContent = p.mrn;
+    document.getElementById('selAge').textContent = p.age+'y';
+    document.getElementById('selGender').textContent = p.gender;
+    document.getElementById('selectedPatientInfo').style.display = '';
+    updateSteps();
+}
+
+document.getElementById('changePatient').addEventListener('click', () => {
+    selectedPatient = null;
+    document.getElementById('patientSearch').value = '';
+    document.getElementById('selectedPatientInfo').style.display = 'none';
+    updateSteps();
+});
+
+// Assay search
+document.getElementById('assaySearch').addEventListener('input', function () {
+    clearTimeout(assayDebounce);
+    const q = this.value.trim();
+    if (q.length < 1) { hideDrop('assaySuggestions'); return; }
+    assayDebounce = setTimeout(() => searchAssays(q), 300);
+});
+
+async function searchAssays(q) {
+    const resp = await fetch(`/api/v1/tests/assays/?active=true&search=${encodeURIComponent(q)}`,{headers:{'Authorization':'Bearer '+accessToken}});
+    const data = await resp.json();
+    const div = document.getElementById('assaySuggestions');
+    const results = (data.results||[]).filter(a => !orderLines.find(l=>l.id===a.id));
+    if (!results.length) {
+        div.innerHTML = '<div class="suggest-empty"><i class="bi bi-search"></i> No active tests found</div>';
+    } else {
+        div.innerHTML = results.map(a => `
+            <div class="suggest-item" onclick="addAssay(${JSON.stringify(a).replace(/"/g,'&quot;')})">
+                <span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;">${a.assay_code}</span>
+                — ${a.assay_name}
+                <span style="color:var(--text-muted);font-size:0.75rem;margin-left:8px;">${a.sample_type}</span>
+            </div>`).join('');
+    }
+    div.style.display = 'block';
+}
+
+function addAssay(assay) {
+    if (orderLines.find(l=>l.id===assay.id)) { showToast('Test already in order.','warning'); return; }
+    orderLines.push(assay);
+    document.getElementById('assaySearch').value = '';
+    hideDrop('assaySuggestions');
+    renderGrid(); updateSteps();
+}
+
+function removeAssay(id) {
+    orderLines = orderLines.filter(a=>a.id!==id);
+    renderGrid(); updateSteps();
+}
+
+function renderGrid() {
+    const el = document.getElementById('orderGrid');
+    document.getElementById('lineCount').textContent = orderLines.length + ' test' + (orderLines.length!==1?'s':'');
+    if (!orderLines.length) {
+        el.innerHTML = `<div class="empty-state" style="padding:32px;"><i class="bi bi-inbox empty-icon"></i><div class="empty-title">No tests added yet</div><div class="empty-sub">Search and select tests above</div></div>`;
+        return;
+    }
+    el.innerHTML = orderLines.map((a,i) => `
+        <div class="test-grid-item" style="animation-delay:${i*0.04}s;">
+            <div style="display:flex;align-items:center;gap:12px;flex:1;">
+                <span class="test-num">${i+1}.</span>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                        <span class="test-code">${a.assay_code}</span>
+                        <span class="test-name">${a.assay_name}</span>
+                    </div>
+                    <div class="test-meta">
+                        <i class="bi bi-eyedropper"></i> ${a.sample_type}
+                        ${a.tat_hours ? ` · TAT: ${a.tat_hours}h` : ''}
+                        ${a.normal_range ? ` · Ref: ${a.normal_range}` : ''}
+                    </div>
+                </div>
+            </div>
+            <button class="btn-remove-test" onclick="removeAssay(${a.id})" title="Remove">
+                <i class="bi bi-trash3" style="font-size:0.75rem;"></i>
+            </button>
+        </div>`).join('');
+}
+
+function hideDrop(id) { document.getElementById(id).style.display = 'none'; }
+document.addEventListener('click', e => {
+    if (!e.target.closest('#patientSearch')&&!e.target.closest('#patientSuggestions')) hideDrop('patientSuggestions');
+    if (!e.target.closest('#assaySearch')&&!e.target.closest('#assaySuggestions')) hideDrop('assaySuggestions');
+});
+
+document.getElementById('saveOrderBtn').addEventListener('click', () => {
+    document.getElementById('confirmBody').innerHTML = `
+        <div style="padding:4px 0 12px;">
+            <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface-2);border-radius:10px;margin-bottom:14px;">
+                <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.85rem;">
+                    ${(selectedPatient.patient_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+                </div>
+                <div>
+                    <div style="font-weight:700;">${selectedPatient.patient_name}</div>
+                    <span class="mrn-tag">${selectedPatient.mrn}</span>
+                </div>
+            </div>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">${orderLines.length} Test${orderLines.length!==1?'s':''} Ordered</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+                ${orderLines.map(a=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surface-2);border-radius:8px;font-size:0.84rem;">
+                    <span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.75rem;">${a.assay_code}</span>
+                    ${a.assay_name}
+                </div>`).join('')}
+            </div>
+        </div>`;
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+});
+
+document.getElementById('confirmSaveBtn').addEventListener('click', async () => {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('confirmModal'));
+    modal.hide();
+    const btn = document.getElementById('saveOrderBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;border-width:2px;"></span> Saving…';
+
+    try {
+        const resp = await fetch('/api/v1/orders/', {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},
+            body:JSON.stringify({patient:selectedPatient.id,assay_ids:orderLines.map(a=>a.id),notes:document.getElementById('orderNotes').value.trim()}),
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+            showToast(`✓ Order ${data.order_no} placed successfully!`,'success');
+            orderLines=[]; selectedPatient=null;
+            document.getElementById('patientSearch').value='';
+            document.getElementById('selectedPatientInfo').style.display='none';
+            document.getElementById('orderNotes').value='';
+            renderGrid(); updateSteps();
+        } else {
+            showToast('Error: '+JSON.stringify(data),'danger');
+        }
+    } catch(e) {
+        showToast('Network error. Please try again.','danger');
+    } finally {
+        btn.disabled=false; btn.innerHTML='<i class="bi bi-save"></i> Save Order';
+        updateSteps();
+    }
+});
+
+document.getElementById('clearOrderBtn').addEventListener('click', () => {
+    orderLines=[]; renderGrid(); updateSteps();
+});
+
+// Pre-select patient from URL param
+const urlParams = new URLSearchParams(window.location.search);
+const prePatId = urlParams.get('patient');
+if (prePatId) {
+    fetch(`/api/v1/patients/${prePatId}/`,{headers:{'Authorization':'Bearer '+accessToken}})
+        .then(r=>r.json()).then(p=>selectPatient(p)).catch(()=>{});
+}
+</script>
+{% endblock %}

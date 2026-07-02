@@ -1,0 +1,23 @@
+# Core Django framework
+Django==5.0.6
+
+# Django REST Framework for API development
+djangorestframework==3.15.2
+
+# JWT authentication for DRF
+djangorestframework-simplejwt==5.3.1
+
+# Cross-Origin Resource Sharing headers
+django-cors-headers==4.4.0
+
+# PDF generation (optional – used for lab report export)
+# Uncomment if WeasyPrint system dependencies are installed:
+# weasyprint==62.3
+
+# No additional database driver needed – SQLite is built into Python
+
+# --- Added for production deployment (Render / Railway / etc.) ---
+gunicorn==22.0.0
+whitenoise==6.7.0
+dj-database-url==2.2.0
+psycopg2-binary==2.9.9

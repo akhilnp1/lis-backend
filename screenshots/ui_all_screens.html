@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIS UI Screenshots – All Pages</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#0A0F1A;color:#E2E8F0;-webkit-font-smoothing:antialiased;}
+
+/* TOC */
+.toc{position:fixed;top:0;left:0;width:200px;height:100vh;background:#060C18;border-right:1px solid #1E2D3D;padding:20px 0;z-index:100;overflow-y:auto;}
+.toc-title{padding:0 16px 14px;font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#3B82F6;border-bottom:1px solid #1E2D3D;margin-bottom:8px;}
+.toc a{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:0.75rem;font-weight:600;color:#64748B;text-decoration:none;transition:all 0.15s;}
+.toc a:hover{color:#CBD5E1;background:#0F1A2A;}
+.toc a i{font-size:0.8rem;}
+
+.main{margin-left:200px;}
+
+/* Screen wrapper */
+.screen-section{padding:40px;border-bottom:2px solid #1E2D3D;}
+.screen-label{font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:#3B82F6;margin-bottom:8px;}
+.screen-title{font-size:1.2rem;font-weight:800;margin-bottom:4px;}
+.screen-desc{font-size:0.78rem;color:#64748B;margin-bottom:24px;}
+
+.screen-frame{
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 0 0 1px #1E3A5F, 0 24px 60px rgba(0,0,0,0.6);
+  background:#F8FAFC;
+  position:relative;
+}
+.browser-bar{
+  background:#1E293B;padding:10px 14px;
+  display:flex;align-items:center;gap:10px;
+}
+.browser-dots{display:flex;gap:6px;}
+.browser-dot{width:11px;height:11px;border-radius:50%;}
+.browser-url{flex:1;background:#0F172A;border-radius:6px;padding:4px 12px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#475569;}
+
+/* ── Design variables (same as actual app) ── */
+:root{
+  --s: #07101F; --st:#7A8EA0; --a:#3B82F6; --ag:rgba(59,130,246,0.2);
+  --f:#FFFFFF; --f2:#F8FAFC; --f3:#F1F5F9; --bd:#E2E8F0;
+  --tp:#0F172A; --ts:#475569; --tm:#94A3B8;
+}
+
+/* ── Sidebar ── */
+.sidebar{width:220px;min-height:580px;background:var(--s);display:flex;flex-direction:column;flex-shrink:0;}
+.sl{padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;gap:10px;}
+.sl-icon{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#1D4ED8,#3B82F6);display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(59,130,246,0.4);}
+.sl-icon i{color:#fff;font-size:0.9rem;}
+.sl-t{font-weight:800;font-size:0.82rem;color:#fff;}
+.sl-s{font-size:0.62rem;color:var(--st);}
+.nsec{padding:16px 16px 4px;font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#2E4560;}
+.nl{display:flex;align-items:center;gap:8px;padding:8px 16px;color:var(--st);font-size:0.77rem;font-weight:500;border-left:2px solid transparent;}
+.nl i{font-size:0.85rem;width:15px;text-align:center;opacity:0.6;}
+.nl.active{color:#fff;background:rgba(59,130,246,0.13);border-left-color:var(--a);}
+.nl.active i{color:var(--a);opacity:1;}
+
+/* ── Topbar ── */
+.topbar{background:rgba(255,255,255,0.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;}
+.tb-clock{display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--tm);font-family:'JetBrains Mono',monospace;background:var(--f3);padding:4px 10px;border-radius:7px;}
+.tb-user{display:flex;align-items:center;gap:9px;}
+.uav{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.7rem;}
+.uname{font-weight:700;font-size:0.8rem;color:var(--tp);}
+.ubadge{font-size:0.62rem;font-weight:700;padding:2px 7px;border-radius:20px;}
+.ub-admin{background:#FEE2E2;color:#991B1B;}
+.ub-phle{background:#FEF3C7;color:#92400E;}
+.ub-tech{background:#D1FAE5;color:#065F46;}
+.logbtn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;font-size:0.74rem;font-weight:600;color:var(--ts);background:var(--f3);border:1px solid var(--bd);text-decoration:none;}
+
+/* ── Page hero ── */
+.hero{background:linear-gradient(135deg,#0C1E3E,#0A1628,#102238);border-radius:14px;padding:22px 26px;color:#fff;margin-bottom:18px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(59,130,246,0.2) 0%,transparent 70%);border-radius:50%;}
+.hero-title{font-size:1.2rem;font-weight:800;letter-spacing:-0.3px;}
+.hero-sub{color:#94A3B8;font-size:0.78rem;margin-top:3px;}
+.hicon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+
+/* ── Stat pills ── */
+.pills{display:flex;gap:10px;margin-bottom:16px;}
+.pill{display:flex;align-items:center;gap:11px;background:#fff;border-radius:10px;padding:13px 17px;flex:1;border:1px solid var(--bd);box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.picon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.pval{font-size:1.4rem;font-weight:800;line-height:1;font-family:'JetBrains Mono',monospace;}
+.plbl{font-size:0.62rem;color:var(--tm);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;}
+
+/* ── Cards ── */
+.card{background:#fff;border-radius:14px;border:1px solid var(--bd);box-shadow:0 1px 3px rgba(0,0,0,0.06);overflow:hidden;margin-bottom:14px;}
+.card-hd{padding:13px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.card-htitle{font-size:0.84rem;font-weight:700;display:flex;align-items:center;gap:7px;}
+.card-htitle i{color:var(--a);}
+.card-body{padding:18px;}
+
+/* ── Table ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:9px 14px;font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--tm);background:var(--f2);border-bottom:2px solid var(--bd);}
+.tbl td{padding:11px 14px;font-size:0.82rem;border-bottom:1px solid var(--bd);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--f2);}
+
+/* ── Status pills ── */
+.sp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:0.67rem;font-weight:700;}
+.sp-o{background:#EFF6FF;color:#1D4ED8;} .sp-c{background:#FEF3C7;color:#92400E;}
+.sp-i{background:#F3E8FF;color:#5B21B6;} .sp-d{background:#DCFCE7;color:#166534;}
+
+/* ── MRN tag ── */
+.mrn{font-family:'JetBrains Mono',monospace;font-size:0.7rem;background:var(--f3);color:var(--ts);padding:2px 6px;border-radius:5px;border:1px solid var(--bd);}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-family:inherit;font-size:0.78rem;font-weight:700;cursor:pointer;border:none;text-decoration:none;}
+.btn-p{background:linear-gradient(135deg,#1D4ED8,#3B82F6);color:#fff;box-shadow:0 2px 6px rgba(59,130,246,0.3);}
+.btn-s{background:var(--f3);color:var(--ts);border:1px solid var(--bd);}
+.btn-g{background:linear-gradient(135deg,#059669,#10B981);color:#fff;}
+.btn-a{background:linear-gradient(135deg,#D97706,#F59E0B);color:#fff;box-shadow:0 2px 6px rgba(245,158,11,0.3);}
+.btn-sm{padding:5px 10px;font-size:0.7rem;border-radius:6px;}
+
+/* ── Input ── */
+.inp{width:100%;padding:8px 12px;border:1.5px solid var(--bd);border-radius:8px;font-family:inherit;font-size:0.82rem;color:var(--tp);background:#fff;}
+.inp:focus{border-color:var(--a);outline:none;}
+.lbl{font-size:0.72rem;font-weight:600;color:var(--ts);margin-bottom:4px;display:block;}
+
+/* ── Avatar ── */
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.7rem;flex-shrink:0;}
+
+/* ── Page layout helper ── */
+.page-wrap{display:flex;height:580px;}
+.content{flex:1;overflow:hidden;background:var(--f2);}
+.topbar-wrap{position:sticky;top:0;z-index:10;}
+.pb{padding:20px;}
+
+/* ── Login specific ── */
+.login-bg{background:#060E1C;min-height:560px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:0.18;}
+.orb1{width:350px;height:350px;top:-100px;left:-80px;background:radial-gradient(#1D4ED8,#3B82F6);}
+.orb2{width:280px;height:280px;bottom:-60px;right:-60px;background:radial-gradient(#6D28D9,#8B5CF6);}
+.lcard{background:rgba(14,22,40,0.9);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:34px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.5);position:relative;z-index:2;}
+.lbrand-icon{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#1D4ED8,#3B82F6);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;margin:0 auto 14px;box-shadow:0 6px 20px rgba(59,130,246,0.4);}
+.lbrand-t{font-size:1.1rem;font-weight:800;color:#fff;text-align:center;}
+.lbrand-s{font-size:0.74rem;color:#64748B;text-align:center;margin-top:4px;margin-bottom:22px;}
+.lfield{margin-bottom:14px;}
+.lfield .lbl{color:#94A3B8;}
+.lfwrap{position:relative;}
+.lfinp{width:100%;padding:10px 12px 10px 38px;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;color:#fff;font-family:inherit;font-size:0.84rem;}
+.lficon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#4B6280;font-size:0.85rem;}
+.lbtn{width:100%;padding:11px;background:linear-gradient(135deg,#1D4ED8,#3B82F6);border:none;border-radius:10px;color:#fff;font-family:inherit;font-size:0.86rem;font-weight:700;cursor:pointer;margin-top:6px;}
+.lnote{text-align:center;margin-top:16px;font-size:0.7rem;color:#334155;display:flex;align-items:center;justify-content:center;gap:5px;}
+.lnote i{color:#3B82F6;}
+.ldots{display:flex;gap:5px;justify-content:center;margin-top:20px;}
+.ldot{width:5px;height:5px;border-radius:50%;}
+
+/* ── Quick action btn ── */
+.qa{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:9px;background:var(--f2);border:1px solid var(--bd);color:var(--ts);font-size:0.78rem;font-weight:600;margin-bottom:7px;text-decoration:none;}
+.qa-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;}
+
+/* Report header */
+.report-header{background:linear-gradient(135deg,#0C1E3E,#0A1628);color:#fff;padding:24px 28px;}
+.rh-order{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:#93C5FD;}
+
+/* Step indicator */
+.steps{display:flex;gap:0;margin-bottom:16px;}
+.step{display:flex;align-items:center;gap:8px;flex:1;padding:11px 14px;background:#fff;border:1px solid var(--bd);}
+.step:first-child{border-radius:9px 0 0 9px;}
+.step:last-child{border-radius:0 9px 9px 0;}
+.step+.step{border-left:none;}
+.snum{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;background:var(--f3);color:var(--tm);border:2px solid var(--bd);}
+.stxt{font-size:0.76rem;font-weight:600;color:var(--tm);}
+.step.active{background:#EFF6FF;border-color:#BFDBFE;}
+.step.active .snum{background:var(--a);border-color:var(--a);color:#fff;}
+.step.active .stxt{color:#1D4ED8;}
+.step.done{background:#F0FDF4;border-color:#BBF7D0;}
+.step.done .snum{background:#10B981;border-color:#10B981;color:#fff;}
+.step.done .stxt{color:#065F46;}
+
+/* User management role pills */
+.rp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:0.67rem;font-weight:700;}
+.rp-admin{background:#FEE2E2;color:#991B1B;}
+.rp-phys{background:#DBEAFE;color:#1D4ED8;}
+.rp-nurse{background:#CFFAFE;color:#164E63;}
+.rp-phle{background:#FEF3C7;color:#92400E;}
+.rp-tech{background:#D1FAE5;color:#065F46;}
+
+/* Grid background dots */
+.bg-grid{background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:50px 50px;position:absolute;inset:0;}
+</style>
+</head>
+<body>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-title"><i class="bi bi-camera"></i> UI Screenshots</div>
+  <a href="#s1"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+  <a href="#s2"><i class="bi bi-speedometer2"></i> Dashboard</a>
+  <a href="#s3"><i class="bi bi-people"></i> Patient List</a>
+  <a href="#s4"><i class="bi bi-person-plus"></i> Register Patient</a>
+  <a href="#s5"><i class="bi bi-clipboard-plus"></i> Order Entry</a>
+  <a href="#s6"><i class="bi bi-droplet"></i> Phlebotomist WL</a>
+  <a href="#s7"><i class="bi bi-flask"></i> Tech Worklist</a>
+  <a href="#s8"><i class="bi bi-file-earmark-text"></i> Lab Report</a>
+  <a href="#s9"><i class="bi bi-grid"></i> Test Catalogue</a>
+  <a href="#s10"><i class="bi bi-person-gear"></i> User Mgmt</a>
+  <a href="#s11"><i class="bi bi-search"></i> Clinical Results</a>
+</nav>
+
+<div class="main">
+
+<!-- ── 1. LOGIN ── -->
+<section class="screen-section" id="s1">
+  <div class="screen-label"><i class="bi bi-01-circle"></i> Screen 1</div>
+  <div class="screen-title">Login Page</div>
+  <div class="screen-desc">Route: /login/ &nbsp;·&nbsp; Roles: All users &nbsp;·&nbsp; Dark themed with animated floating orbs</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/login/</div>
+    </div>
+    <div class="login-bg">
+      <div class="bg-grid"></div>
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="lcard">
+        <div class="lbrand-icon"><i class="bi bi-activity"></i></div>
+        <div class="lbrand-t">Laboratory Information System</div>
+        <div class="lbrand-s">Sign in to access your workspace</div>
+        <div class="lfield">
+          <div class="lbl">Username</div>
+          <div class="lfwrap"><i class="bi bi-person lficon"></i><input class="lfinp" value="admin" readonly></div>
+        </div>
+        <div class="lfield">
+          <div class="lbl">Password</div>
+          <div class="lfwrap" style="position:relative;">
+            <i class="bi bi-lock lficon"></i>
+            <input class="lfinp" type="password" value="admin123" readonly>
+            <i class="bi bi-eye" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#4B6280;font-size:0.85rem;"></i>
+          </div>
+        </div>
+        <button class="lbtn"><i class="bi bi-box-arrow-in-right"></i> Sign In</button>
+        <div class="lnote"><i class="bi bi-shield-check"></i> Secure clinical system — authorised users only</div>
+      </div>
+      <div class="ldots" style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%);">
+        <div class="ldot" style="background:#3B82F6;"></div>
+        <div class="ldot" style="background:#8B5CF6;"></div>
+        <div class="ldot" style="background:#10B981;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 2. DASHBOARD ── -->
+<section class="screen-section" id="s2">
+  <div class="screen-label"><i class="bi bi-02-circle"></i> Screen 2</div>
+  <div class="screen-title">Dashboard</div>
+  <div class="screen-desc">Route: /dashboard/ &nbsp;·&nbsp; All roles &nbsp;·&nbsp; Animated stat counters, quick actions, recent orders</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/dashboard/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Main</div>
+        <div class="nl active"><i class="bi bi-speedometer2"></i> Dashboard</div>
+        <div class="nsec">Patients</div>
+        <div class="nl"><i class="bi bi-people"></i> Patient List</div>
+        <div class="nl"><i class="bi bi-person-plus"></i> Register Patient</div>
+        <div class="nsec">Orders</div>
+        <div class="nl"><i class="bi bi-clipboard-plus"></i> New Order</div>
+        <div class="nl"><i class="bi bi-droplet"></i> Phlebotomist Worklist</div>
+        <div class="nl"><i class="bi bi-flask"></i> Tech Worklist</div>
+        <div class="nsec">Reports</div>
+        <div class="nl"><i class="bi bi-file-earmark-text"></i> Lab Reports</div>
+        <div class="nsec">Admin</div>
+        <div class="nl"><i class="bi bi-grid"></i> Test Catalogue</div>
+        <div class="nl"><i class="bi bi-person-gear"></i> User Management</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>14:32:08</div><div class="tb-user"><div class="uav">A</div><div><div class="uname">Admin User</div><span class="ubadge ub-admin">Admin</span></div><span class="logbtn"><i class="bi bi-box-arrow-right"></i>Logout</span></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(59,130,246,0.15);"><i class="bi bi-speedometer2" style="color:#60A5FA;"></i></div><div><div class="hero-title">Dashboard</div><div class="hero-sub">Admin View · Monday, May 11, 2026</div></div></div></div>
+          <div class="pills">
+            <div class="pill"><div class="picon" style="background:#EFF6FF;"><i class="bi bi-clipboard-check" style="color:#3B82F6;"></i></div><div><div class="pval" style="color:#3B82F6;">12</div><div class="plbl">Ordered</div></div></div>
+            <div class="pill"><div class="picon" style="background:#FEF3C7;"><i class="bi bi-droplet-half" style="color:#F59E0B;"></i></div><div><div class="pval" style="color:#F59E0B;">7</div><div class="plbl">Collected</div></div></div>
+            <div class="pill"><div class="picon" style="background:#F3E8FF;"><i class="bi bi-flask" style="color:#8B5CF6;"></i></div><div><div class="pval" style="color:#8B5CF6;">4</div><div class="plbl">In-Lab</div></div></div>
+            <div class="pill"><div class="picon" style="background:#DCFCE7;"><i class="bi bi-check-circle" style="color:#10B981;"></i></div><div><div class="pval" style="color:#10B981;">31</div><div class="plbl">Completed</div></div></div>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <div style="width:200px;flex-shrink:0;">
+              <div class="card"><div class="card-hd"><div class="card-htitle"><i class="bi bi-lightning-charge"></i> Quick Actions</div></div>
+              <div style="padding:10px;">
+                <div class="qa"><div class="qa-icon" style="background:#EFF6FF;"><i class="bi bi-person-plus" style="color:#3B82F6;"></i></div>Register Patient</div>
+                <div class="qa"><div class="qa-icon" style="background:#F3E8FF;"><i class="bi bi-clipboard-plus" style="color:#8B5CF6;"></i></div>New Lab Order</div>
+                <div class="qa"><div class="qa-icon" style="background:#FEF3C7;"><i class="bi bi-droplet" style="color:#F59E0B;"></i></div>Phlebotomist WL</div>
+                <div class="qa"><div class="qa-icon" style="background:#DCFCE7;"><i class="bi bi-flask" style="color:#10B981;"></i></div>Technician WL</div>
+              </div></div>
+            </div>
+            <div class="card" style="flex:1;">
+              <div class="card-hd"><div class="card-htitle"><i class="bi bi-clock-history"></i> Recent Orders <span style="background:#F1F5F9;color:#94A3B8;font-size:0.62rem;font-weight:700;padding:1px 7px;border-radius:10px;">8 orders</span></div><span class="btn btn-p btn-sm"><i class="bi bi-plus"></i> New</span></div>
+              <table class="tbl">
+                <thead><tr><th>Order No</th><th>Patient</th><th>Tests</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.78rem;">ORD-202605001</td><td><div style="display:flex;align-items:center;gap:7px;"><div class="av">JD</div><div style="font-weight:600;">John Doe <span class="mrn">PAT-001</span></div></div></td><td><span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;">3 tests</span></td><td><span class="sp sp-o">Ordered</span></td><td style="font-size:0.76rem;color:#94A3B8;">11 May 2026</td></tr>
+                  <tr><td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.78rem;">ORD-202605002</td><td><div style="display:flex;align-items:center;gap:7px;"><div class="av" style="background:linear-gradient(135deg,#059669,#10B981);">SM</div><div style="font-weight:600;">Sara M. <span class="mrn">PAT-002</span></div></div></td><td><span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;">1 test</span></td><td><span class="sp sp-c">Collected</span></td><td style="font-size:0.76rem;color:#94A3B8;">11 May 2026</td></tr>
+                  <tr><td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.78rem;">ORD-202605003</td><td><div style="display:flex;align-items:center;gap:7px;"><div class="av" style="background:linear-gradient(135deg,#D97706,#F59E0B);">RK</div><div style="font-weight:600;">Raj K. <span class="mrn">PAT-003</span></div></div></td><td><span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;">2 tests</span></td><td><span class="sp sp-d">Completed</span></td><td style="font-size:0.76rem;color:#94A3B8;">10 May 2026</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 3. PATIENT LIST ── -->
+<section class="screen-section" id="s3">
+  <div class="screen-label"><i class="bi bi-03-circle"></i> Screen 3</div>
+  <div class="screen-title">Patient Registry</div>
+  <div class="screen-desc">Route: /patients/ &nbsp;·&nbsp; All clinical roles &nbsp;·&nbsp; Live search, pagination, status dots, avatar initials</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/patients/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Main</div><div class="nl"><i class="bi bi-speedometer2"></i> Dashboard</div>
+        <div class="nsec">Patients</div>
+        <div class="nl active"><i class="bi bi-people"></i> Patient List</div>
+        <div class="nl"><i class="bi bi-person-plus"></i> Register Patient</div>
+        <div class="nsec">Orders</div>
+        <div class="nl"><i class="bi bi-clipboard-plus"></i> New Order</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>14:32:08</div><div class="tb-user"><div class="uav">A</div><div><div class="uname">Admin User</div><span class="ubadge ub-admin">Admin</span></div><span class="logbtn"><i class="bi bi-box-arrow-right"></i>Logout</span></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;justify-content:space-between;"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(139,92,246,0.18);"><i class="bi bi-people" style="color:#A78BFA;"></i></div><div><div class="hero-title">Patient Registry</div><div class="hero-sub">Search and manage patient records</div></div></div><span class="btn btn-p btn-sm"><i class="bi bi-person-plus"></i> Register Patient</span></div></div>
+          <div style="background:#fff;border-radius:12px;border:1px solid #E2E8F0;padding:14px 16px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-end;">
+            <div style="flex:1;"><div class="lbl">Search Patients</div><div style="position:relative;"><i class="bi bi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:0.85rem;"></i><input class="inp" style="padding-left:34px;" placeholder="Search by MRN or patient name…" value="John"></div></div>
+            <div style="width:130px;"><div class="lbl">Status</div><select class="inp" style="height:37px;"><option>All Statuses</option></select></div>
+            <button class="btn btn-s btn-sm"><i class="bi bi-x-circle"></i> Clear</button>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-htitle"><i class="bi bi-people"></i> Patients <span style="background:#F1F5F9;color:#94A3B8;font-size:0.62rem;font-weight:700;padding:1px 7px;border-radius:10px;">5 patients</span></div></div>
+            <table class="tbl">
+              <thead><tr><th>MRN</th><th>Patient Name</th><th>Age</th><th>Gender</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mrn">PAT-20260001</span></td><td><div style="display:flex;align-items:center;gap:8px;"><div class="av">JD</div><div style="font-weight:600;">John Doe</div></div></td><td>35 <span style="color:#94A3B8;font-size:0.72rem;">yrs</span></td><td>Male</td><td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td><td style="text-align:right;"><div style="display:flex;gap:5px;justify-content:flex-end;"><a class="btn btn-s btn-sm" style="color:#3B82F6;border-color:#BFDBFE;background:#EFF6FF;"><i class="bi bi-pencil"></i> Edit</a><a class="btn btn-s btn-sm" style="color:#10B981;border-color:#BBF7D0;background:#DCFCE7;"><i class="bi bi-clipboard-plus"></i> Order</a></div></td></tr>
+                <tr><td><span class="mrn">PAT-20260002</span></td><td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#059669,#10B981);">SM</div><div style="font-weight:600;">Sara Mitchell</div></div></td><td>28 <span style="color:#94A3B8;font-size:0.72rem;">yrs</span></td><td>Female</td><td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td><td style="text-align:right;"><div style="display:flex;gap:5px;justify-content:flex-end;"><a class="btn btn-s btn-sm" style="color:#3B82F6;border-color:#BFDBFE;background:#EFF6FF;"><i class="bi bi-pencil"></i> Edit</a><a class="btn btn-s btn-sm" style="color:#10B981;border-color:#BBF7D0;background:#DCFCE7;"><i class="bi bi-clipboard-plus"></i> Order</a></div></td></tr>
+                <tr><td><span class="mrn">PAT-20260003</span></td><td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#D97706,#F59E0B);">RK</div><div style="font-weight:600;">Raj Kumar</div></div></td><td>51 <span style="color:#94A3B8;font-size:0.72rem;">yrs</span></td><td>Male</td><td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#F1F5F9;color:#475569;"><span style="width:5px;height:5px;border-radius:50%;background:#94A3B8;"></span>Inactive</span></td><td style="text-align:right;"><div style="display:flex;gap:5px;justify-content:flex-end;"><a class="btn btn-s btn-sm" style="color:#3B82F6;border-color:#BFDBFE;background:#EFF6FF;"><i class="bi bi-pencil"></i> Edit</a><a class="btn btn-s btn-sm" style="color:#10B981;border-color:#BBF7D0;background:#DCFCE7;"><i class="bi bi-clipboard-plus"></i> Order</a></div></td></tr>
+              </tbody>
+            </table>
+            <div style="padding:11px 16px;border-top:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;"><span style="font-size:0.74rem;color:#94A3B8;">Showing 1–3 of 5</span><div style="display:flex;gap:6px;"><button class="btn btn-s btn-sm" disabled><i class="bi bi-chevron-left"></i> Prev</button><button class="btn btn-s btn-sm">Next <i class="bi bi-chevron-right"></i></button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 4. REGISTER PATIENT ── -->
+<section class="screen-section" id="s4">
+  <div class="screen-label"><i class="bi bi-04-circle"></i> Screen 4</div>
+  <div class="screen-title">Register / Edit Patient</div>
+  <div class="screen-desc">Route: /patients/register/ &nbsp;·&nbsp; Admin, Physician, Nurse &nbsp;·&nbsp; Auto MRN, DOB age calc, field guide sidebar</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/patients/register/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Patients</div>
+        <div class="nl active"><i class="bi bi-person-plus"></i> Register Patient</div>
+        <div class="nl"><i class="bi bi-people"></i> Patient List</div>
+        <div class="nsec">Orders</div>
+        <div class="nl"><i class="bi bi-clipboard-plus"></i> New Order</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>14:33:15</div><div class="tb-user"><div class="uav">N</div><div><div class="uname">Nurse Jones</div><span class="ubadge" style="background:#CFFAFE;color:#164E63;">Nurse</span></div><span class="logbtn"><i class="bi bi-box-arrow-right"></i>Logout</span></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(16,185,129,0.15);"><i class="bi bi-person-vcard" style="color:#34D399;"></i></div><div><div class="hero-title">Register New Patient</div><div class="hero-sub">Create a new patient record in the system</div></div></div></div>
+          <div style="display:flex;gap:12px;">
+            <div style="flex:1;">
+              <div class="card">
+                <div class="card-hd"><div class="card-htitle"><i class="bi bi-person"></i> Patient Demographics</div></div>
+                <div style="padding:16px;">
+                  <div style="font-size:0.64rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#94A3B8;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #E2E8F0;">Identification</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                    <div><div class="lbl">MRN *</div><div style="display:flex;gap:6px;"><input class="inp" style="flex:1;" value="PAT-93847261"><button class="btn btn-s btn-sm" style="flex-shrink:0;"><i class="bi bi-arrow-clockwise"></i></button></div></div>
+                    <div><div class="lbl">Status *</div><select class="inp" style="height:37px;"><option>Active</option></select></div>
+                  </div>
+                  <div style="font-size:0.64rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#94A3B8;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #E2E8F0;">Personal Information</div>
+                  <div style="margin-bottom:10px;"><div class="lbl">Patient Name *</div><input class="inp" value="Ahmed Al-Rashid" style="border-color:#3B82F6;box-shadow:0 0 0 3px rgba(59,130,246,0.18);"></div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;">
+                    <div><div class="lbl">Age *</div><input class="inp" value="42"></div>
+                    <div><div class="lbl">Gender *</div><select class="inp" style="height:37px;"><option>Male</option></select></div>
+                    <div><div class="lbl">Date of Birth</div><input class="inp" type="date" value="1984-03-15"></div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                    <div><div class="lbl">Nationality *</div><input class="inp" value="Saudi Arabian"></div>
+                    <div><div class="lbl">Phone</div><input class="inp" value="+966 55 234 5678"></div>
+                  </div>
+                  <div style="margin-bottom:14px;"><div class="lbl">Email</div><input class="inp" value="ahmed.rashid@email.com"></div>
+                  <div style="display:flex;gap:8px;">
+                    <button class="btn btn-g"><i class="bi bi-check2-circle"></i> Register Patient</button>
+                    <button class="btn btn-s">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="width:170px;flex-shrink:0;">
+              <div class="card">
+                <div class="card-hd"><div class="card-htitle"><i class="bi bi-info-circle"></i> Field Guide</div></div>
+                <div style="font-size:0.72rem;color:#64748B;padding:10px 12px;line-height:1.55;">
+                  <div style="margin-bottom:8px;"><strong style="color:#334155;">MRN *</strong><br>Auto-generated (PAT-XXXXXXXX). Must be unique.</div>
+                  <div style="margin-bottom:8px;"><strong style="color:#334155;">Age *</strong><br>Whole number 0–150. Auto-calculated from DOB.</div>
+                  <div style="margin-bottom:8px;"><strong style="color:#334155;">Gender *</strong><br>Select Male, Female, or Other.</div>
+                  <div style="padding:8px;background:#F8FAFC;border-radius:6px;font-size:0.68rem;color:#94A3B8;">* Required fields</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 5. ORDER ENTRY ── -->
+<section class="screen-section" id="s5">
+  <div class="screen-label"><i class="bi bi-05-circle"></i> Screen 5</div>
+  <div class="screen-title">Lab Order Entry</div>
+  <div class="screen-desc">Route: /orders/entry/ &nbsp;·&nbsp; Admin, Physician, Nurse &nbsp;·&nbsp; 3-step flow, live assay search, animated test grid</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/orders/entry/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Patients</div><div class="nl"><i class="bi bi-people"></i> Patient List</div>
+        <div class="nsec">Orders</div>
+        <div class="nl active"><i class="bi bi-clipboard-plus"></i> New Order</div>
+        <div class="nl"><i class="bi bi-droplet"></i> Phlebotomist WL</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>14:35:20</div><div class="tb-user"><div class="uav" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6);">P</div><div><div class="uname">Dr. Smith</div><span class="ubadge" style="background:#DBEAFE;color:#1D4ED8;">Physician</span></div><span class="logbtn"><i class="bi bi-box-arrow-right"></i>Logout</span></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(139,92,246,0.18);"><i class="bi bi-clipboard-plus" style="color:#A78BFA;"></i></div><div><div class="hero-title">Lab Order Entry</div><div class="hero-sub">Select patient, add tests, and save the order</div></div></div></div>
+          <div class="steps">
+            <div class="step done"><div class="snum"><i class="bi bi-check" style="font-size:0.7rem;"></i></div><div class="stxt">Select Patient</div></div>
+            <div class="step done"><div class="snum"><i class="bi bi-check" style="font-size:0.7rem;"></i></div><div class="stxt">Add Tests</div></div>
+            <div class="step active"><div class="snum" style="font-size:0.7rem;">3</div><div class="stxt">Review & Save</div></div>
+          </div>
+          <div class="card" style="margin-bottom:10px;">
+            <div class="card-hd"><div class="card-htitle"><i class="bi bi-person-search"></i> Step 1 — Select Patient <i class="bi bi-check-circle-fill" style="color:#10B981;margin-left:4px;"></i></div></div>
+            <div style="padding:12px 16px;">
+              <div style="display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#EFF6FF,#F0FDF4);border:1px solid #BFDBFE;border-radius:10px;padding:11px 14px;">
+                <div class="av" style="width:40px;height:40px;font-size:0.82rem;">JD</div>
+                <div style="flex:1;"><div style="font-weight:700;">John Doe</div><div style="font-size:0.74rem;color:#64748B;"><span class="mrn">PAT-20260001</span> · Age: 35y · Male</div></div>
+                <button class="btn btn-s btn-sm">Change</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:10px;">
+            <div class="card-hd"><div class="card-htitle"><i class="bi bi-list-check"></i> Step 3 — Order Summary <span style="background:#F1F5F9;color:#94A3B8;font-size:0.62rem;font-weight:700;padding:1px 7px;border-radius:10px;">3 tests</span></div></div>
+            <div style="padding:12px 16px;">
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;border-left:4px solid #3B82F6;margin-bottom:7px;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.72rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">CBC</span><div style="flex:1;"><div style="font-weight:600;font-size:0.82rem;">Complete Blood Count</div><div style="font-size:0.72rem;color:#94A3B8;">Blood · TAT: 4h</div></div><button class="btn btn-sm" style="background:#FEF2F2;color:#EF4444;border:1px solid #FECACA;border-radius:5px;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;"><i class="bi bi-trash3" style="font-size:0.7rem;"></i></button></div>
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;border-left:4px solid #3B82F6;margin-bottom:7px;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.72rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">LFT</span><div style="flex:1;"><div style="font-weight:600;font-size:0.82rem;">Liver Function Test</div><div style="font-size:0.72rem;color:#94A3B8;">Blood · TAT: 6h</div></div><button class="btn btn-sm" style="background:#FEF2F2;color:#EF4444;border:1px solid #FECACA;border-radius:5px;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;"><i class="bi bi-trash3" style="font-size:0.7rem;"></i></button></div>
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;border-left:4px solid #3B82F6;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.72rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">HBA1C</span><div style="flex:1;"><div style="font-weight:600;font-size:0.82rem;">Glycated Haemoglobin</div><div style="font-size:0.72rem;color:#94A3B8;">Blood · TAT: 4h</div></div><button class="btn btn-sm" style="background:#FEF2F2;color:#EF4444;border:1px solid #FECACA;border-radius:5px;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;"><i class="bi bi-trash3" style="font-size:0.7rem;"></i></button></div>
+            </div>
+          </div>
+          <button class="btn btn-g"><i class="bi bi-save"></i> Save Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 6. PHLEBOTOMIST ── -->
+<section class="screen-section" id="s6">
+  <div class="screen-label"><i class="bi bi-06-circle"></i> Screen 6</div>
+  <div class="screen-title">Phlebotomist Worklist</div>
+  <div class="screen-desc">Route: /orders/phlebotomist/ &nbsp;·&nbsp; Admin, Phlebotomist &nbsp;·&nbsp; Expandable rows, stat pills, sample collect action</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/orders/phlebotomist/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Orders</div>
+        <div class="nl active"><i class="bi bi-droplet"></i> Phlebotomist WL</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>09:15:47</div><div class="tb-user"><div class="uav" style="background:linear-gradient(135deg,#D97706,#F59E0B);">P</div><div><div class="uname">Phlebotomist</div><span class="ubadge ub-phle">Phlebotomist</span></div></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;justify-content:space-between;"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(245,158,11,0.18);"><i class="bi bi-droplet-half" style="color:#FCD34D;"></i></div><div><div class="hero-title">Phlebotomist Worklist</div><div class="hero-sub">Review ordered tests and confirm sample collection</div></div></div><button class="btn btn-s btn-sm"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div></div>
+          <div class="pills">
+            <div class="pill"><div class="picon" style="background:#EFF6FF;"><i class="bi bi-clipboard-check" style="color:#3B82F6;"></i></div><div><div class="pval" style="color:#3B82F6;">12</div><div class="plbl">Ordered</div></div></div>
+            <div class="pill"><div class="picon" style="background:#FEF3C7;"><i class="bi bi-droplet" style="color:#F59E0B;"></i></div><div><div class="pval" style="color:#F59E0B;">7</div><div class="plbl">Collected</div></div></div>
+            <div class="pill"><div class="picon" style="background:#F3E8FF;"><i class="bi bi-flask" style="color:#8B5CF6;"></i></div><div><div class="pval" style="color:#8B5CF6;">4</div><div class="plbl">In-Lab</div></div></div>
+            <div class="pill"><div class="picon" style="background:#DCFCE7;"><i class="bi bi-check-circle" style="color:#10B981;"></i></div><div><div class="pval" style="color:#10B981;">31</div><div class="plbl">Completed</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-htitle"><i class="bi bi-table"></i> Sample Collection Queue <span style="background:#EFF6FF;color:#1D4ED8;font-size:0.62rem;font-weight:700;padding:1px 7px;border-radius:10px;">12</span></div><span style="font-size:0.72rem;color:#94A3B8;"><i class="bi bi-hand-index-thumb me-1"></i>Click row to expand</span></div>
+            <table class="tbl">
+              <thead><tr><th style="width:30px;"></th><th>Order No.</th><th>Patient</th><th>Tests</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+              <tbody>
+                <tr style="background:#EFF6FF;">
+                  <td><div style="width:24px;height:24px;border-radius:5px;background:#3B82F6;display:flex;align-items:center;justify-content:center;"><i class="bi bi-chevron-up" style="color:#fff;font-size:0.75rem;"></i></div></td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.78rem;">ORD-202605001</td>
+                  <td><div style="display:flex;align-items:center;gap:7px;"><div class="av">JD</div><div><div style="font-weight:600;">John Doe</div><span class="mrn">PAT-001</span></div></div></td>
+                  <td><span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;">3 tests</span></td>
+                  <td><span class="sp sp-o">Ordered</span></td>
+                  <td style="text-align:right;"><button class="btn btn-a btn-sm"><i class="bi bi-droplet-half"></i> Collect Sample</button></td>
+                </tr>
+                <!-- Expanded detail row -->
+                <tr style="background:#FAFCFF;">
+                  <td colspan="6" style="padding:0;">
+                    <div style="padding:14px 18px;border-top:2px solid #3B82F6;">
+                      <div style="display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#EFF6FF,#F0FDF4);border:1px solid #BFDBFE;border-radius:9px;padding:10px 14px;margin-bottom:12px;">
+                        <div class="av" style="width:38px;height:38px;font-size:0.82rem;">JD</div>
+                        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                          <div><div style="font-size:0.6rem;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;">Patient</div><div style="font-weight:600;font-size:0.82rem;">John Doe</div></div>
+                          <div><div style="font-size:0.6rem;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;">MRN</div><span class="mrn">PAT-20260001</span></div>
+                          <div><div style="font-size:0.6rem;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;">Age/Gender</div><div style="font-weight:600;font-size:0.82rem;">35y · Male</div></div>
+                        </div>
+                      </div>
+                      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                        <div style="background:#fff;border:1px solid #E2E8F0;border-radius:9px;padding:10px 12px;border-left:4px solid #3B82F6;"><span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:700;background:#EFF6FF;color:#1D4ED8;padding:2px 5px;border-radius:4px;">CBC</span><div style="font-weight:600;font-size:0.8rem;margin-top:4px;">Complete Blood Count</div><span style="font-size:0.68rem;background:#FEE2E2;color:#991B1B;padding:2px 6px;border-radius:10px;">Blood</span></div>
+                        <div style="background:#fff;border:1px solid #E2E8F0;border-radius:9px;padding:10px 12px;border-left:4px solid #3B82F6;"><span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:700;background:#EFF6FF;color:#1D4ED8;padding:2px 5px;border-radius:4px;">LFT</span><div style="font-weight:600;font-size:0.8rem;margin-top:4px;">Liver Function Test</div><span style="font-size:0.68rem;background:#FEE2E2;color:#991B1B;padding:2px 6px;border-radius:10px;">Blood</span></div>
+                        <div style="background:#fff;border:1px solid #E2E8F0;border-radius:9px;padding:10px 12px;border-left:4px solid #3B82F6;"><span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:700;background:#EFF6FF;color:#1D4ED8;padding:2px 5px;border-radius:4px;">HBA1C</span><div style="font-weight:600;font-size:0.8rem;margin-top:4px;">Glycated Haemoglobin</div><span style="font-size:0.68rem;background:#FEE2E2;color:#991B1B;padding:2px 6px;border-radius:10px;">Blood</span></div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr><td><div style="width:24px;height:24px;border-radius:5px;background:#F1F5F9;border:1px solid #E2E8F0;display:flex;align-items:center;justify-content:center;"><i class="bi bi-chevron-down" style="color:#94A3B8;font-size:0.75rem;"></i></div></td><td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.78rem;">ORD-202605004</td><td><div style="display:flex;align-items:center;gap:7px;"><div class="av" style="background:linear-gradient(135deg,#D97706,#F59E0B);">FA</div><div><div style="font-weight:600;">Fatima Ali</div><span class="mrn">PAT-004</span></div></div></td><td><span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;">2 tests</span></td><td><span class="sp sp-o">Ordered</span></td><td style="text-align:right;"><button class="btn btn-a btn-sm"><i class="bi bi-droplet-half"></i> Collect Sample</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 7. TECHNICIAN WORKLIST ── -->
+<section class="screen-section" id="s7">
+  <div class="screen-label"><i class="bi bi-07-circle"></i> Screen 7</div>
+  <div class="screen-title">Lab Technician Worklist</div>
+  <div class="screen-desc">Route: /orders/technician/ &nbsp;·&nbsp; Admin, LabTechnician &nbsp;·&nbsp; Result entry with flag/unit fields, inline panels</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/orders/technician/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Orders</div>
+        <div class="nl active"><i class="bi bi-flask"></i> Tech Worklist</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>10:22:33</div><div class="tb-user"><div class="uav" style="background:linear-gradient(135deg,#059669,#10B981);">T</div><div><div class="uname">Lab Tech</div><span class="ubadge ub-tech">LabTechnician</span></div></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(16,185,129,0.18);"><i class="bi bi-flask" style="color:#34D399;"></i></div><div><div class="hero-title">Lab Technician Worklist</div><div class="hero-sub">Receive samples and enter test results</div></div></div></div>
+          <div class="pills">
+            <div class="pill"><div class="picon" style="background:#FEF3C7;"><i class="bi bi-droplet-fill" style="color:#F59E0B;"></i></div><div><div class="pval" style="color:#F59E0B;">7</div><div class="plbl">Collected</div></div></div>
+            <div class="pill"><div class="picon" style="background:#F3E8FF;"><i class="bi bi-flask" style="color:#8B5CF6;"></i></div><div><div class="pval" style="color:#8B5CF6;">4</div><div class="plbl">In-Lab</div></div></div>
+            <div class="pill"><div class="picon" style="background:#DCFCE7;"><i class="bi bi-check-circle" style="color:#10B981;"></i></div><div><div class="pval" style="color:#10B981;">31</div><div class="plbl">Completed</div></div></div>
+          </div>
+          <!-- Order card with expanded result panel -->
+          <div style="background:#fff;border-radius:14px;border:1px solid #E2E8F0;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <div style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="av">JD</div>
+                <div><div style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.82rem;">ORD-202605002</div><div style="font-weight:600;">John Doe <span class="mrn">PAT-001</span></div><div style="font-size:0.72rem;color:#94A3B8;"><i class="bi bi-grid"></i> 3 tests · 11 May 2026</div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;"><span class="sp sp-i">In-Lab</span><button class="btn btn-p btn-sm"><i class="bi bi-pencil-square"></i> Enter Results</button><i class="bi bi-chevron-up" style="color:#3B82F6;font-size:0.9rem;"></i></div>
+            </div>
+            <div style="border-top:1px solid #E2E8F0;background:#F8FAFC;padding:14px 18px;">
+              <table style="width:100%;border-collapse:collapse;">
+                <thead><tr style="background:#F1F5F9;"><th style="padding:7px 10px;font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Assay</th><th style="padding:7px 10px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Sample</th><th style="padding:7px 10px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;min-width:110px;">Result *</th><th style="padding:7px 10px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Unit</th><th style="padding:7px 10px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Ref Range</th><th style="padding:7px 10px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Flag</th></tr></thead>
+                <tbody>
+                  <tr><td style="padding:8px 10px;font-size:0.8rem;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.7rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">CBC</span><div style="font-size:0.72rem;color:#64748B;margin-top:2px;">Complete Blood Count</div></td><td style="padding:8px 10px;"><span style="font-size:0.68rem;font-weight:600;padding:2px 7px;border-radius:12px;background:#FEE2E2;color:#991B1B;">Blood</span></td><td style="padding:8px 10px;"><input style="width:100%;padding:5px 8px;border:1.5px solid #BFDBFE;border-radius:6px;font-size:0.8rem;background:#EFF6FF;" value="7.8"></td><td style="padding:8px 10px;"><input style="width:70px;padding:5px 8px;border:1.5px solid #E2E8F0;border-radius:6px;font-size:0.8rem;" value="10³/μL"></td><td style="padding:8px 10px;font-size:0.76rem;color:#94A3B8;font-family:'JetBrains Mono',monospace;">4.5–11.0</td><td style="padding:8px 10px;"><select style="border:1.5px solid #FDE68A;border-radius:6px;font-size:0.78rem;padding:4px 6px;background:#FEF3C7;color:#92400E;font-weight:700;"><option>H</option></select></td></tr>
+                  <tr><td style="padding:8px 10px;font-size:0.8rem;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.7rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">HBA1C</span><div style="font-size:0.72rem;color:#64748B;margin-top:2px;">Glycated Haemoglobin</div></td><td style="padding:8px 10px;"><span style="font-size:0.68rem;font-weight:600;padding:2px 7px;border-radius:12px;background:#FEE2E2;color:#991B1B;">Blood</span></td><td style="padding:8px 10px;"><input style="width:100%;padding:5px 8px;border:1.5px solid #E2E8F0;border-radius:6px;font-size:0.8rem;" placeholder="Enter value"></td><td style="padding:8px 10px;"><input style="width:70px;padding:5px 8px;border:1.5px solid #E2E8F0;border-radius:6px;font-size:0.8rem;" value="%"></td><td style="padding:8px 10px;font-size:0.76rem;color:#94A3B8;font-family:'JetBrains Mono',monospace;">&lt;5.7</td><td style="padding:8px 10px;"><select style="border:1.5px solid #E2E8F0;border-radius:6px;font-size:0.78rem;padding:4px 6px;"><option>–</option></select></td></tr>
+                </tbody>
+              </table>
+              <button class="btn btn-g btn-sm" style="margin-top:10px;"><i class="bi bi-check2-circle"></i> Save All Results</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 8. LAB REPORT ── -->
+<section class="screen-section" id="s8">
+  <div class="screen-label"><i class="bi bi-08-circle"></i> Screen 8</div>
+  <div class="screen-title">Lab Report</div>
+  <div class="screen-desc">Route: /orders/&lt;id&gt;/report/ &nbsp;·&nbsp; Physician, Nurse &nbsp;·&nbsp; Print-ready, flag colour coding, patient & order info</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/orders/1/report/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Reports</div>
+        <div class="nl active"><i class="bi bi-file-earmark-text"></i> Lab Reports</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>11:08:52</div><div class="tb-user"><div class="uav" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6);">P</div><div><div class="uname">Dr. Smith</div><span class="ubadge" style="background:#DBEAFE;color:#1D4ED8;">Physician</span></div></div></div>
+        <div class="pb">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div><div style="font-weight:800;font-size:1.1rem;">Lab Report</div><div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#94A3B8;">ORD-202605003</div></div>
+            <div style="display:flex;gap:7px;"><button class="btn btn-s btn-sm"><i class="bi bi-arrow-left"></i> Back</button><button class="btn btn-p btn-sm"><i class="bi bi-printer"></i> Print</button></div>
+          </div>
+          <div style="background:#fff;border-radius:14px;border:1px solid #E2E8F0;overflow:hidden;">
+            <div class="report-header"><div style="display:flex;justify-content:space-between;align-items:flex-start;"><div><div style="font-size:1rem;font-weight:800;"><i class="bi bi-activity" style="color:#60A5FA;margin-right:7px;"></i>Laboratory Report</div><div style="color:#64748B;font-size:0.72rem;margin-top:2px;">Laboratory Information System</div></div><div style="text-align:right;"><div class="rh-order">ORD-202605003</div><div style="font-size:0.7rem;color:#64748B;margin-top:2px;">Printed: 11 May 2026 11:08</div><div style="margin-top:6px;"><span style="background:rgba(16,185,129,0.2);color:#34D399;padding:2px 9px;border-radius:20px;font-size:0.67rem;font-weight:700;border:1px solid rgba(16,185,129,0.3);">✓ Completed</span></div></div></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E2E8F0;">
+              <div style="padding:16px 22px;border-right:1px solid #E2E8F0;"><div style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#94A3B8;margin-bottom:10px;">Patient Information</div><div style="display:grid;grid-template-columns:110px 1fr;gap:4px 0;font-size:0.8rem;"><span style="color:#94A3B8;padding:3px 0;">Patient Name</span><span style="font-weight:600;">John Doe</span><span style="color:#94A3B8;padding:3px 0;">MRN</span><span><span class="mrn">PAT-20260001</span></span><span style="color:#94A3B8;padding:3px 0;">Age / Gender</span><span style="font-weight:600;">35 years / Male</span><span style="color:#94A3B8;padding:3px 0;">Nationality</span><span style="font-weight:600;">American</span></div></div>
+              <div style="padding:16px 22px;"><div style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#94A3B8;margin-bottom:10px;">Order Details</div><div style="display:grid;grid-template-columns:120px 1fr;gap:4px 0;font-size:0.8rem;"><span style="color:#94A3B8;padding:3px 0;">Order No.</span><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;">ORD-202605003</span><span style="color:#94A3B8;padding:3px 0;">Ordered By</span><span style="font-weight:600;">Dr. Smith</span><span style="color:#94A3B8;padding:3px 0;">Ordered At</span><span>10 May 2026 09:30</span><span style="color:#94A3B8;padding:3px 0;">Collected At</span><span>10 May 2026 10:15</span></div></div>
+            </div>
+            <div style="padding:16px 22px;">
+              <div style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#94A3B8;margin-bottom:12px;">Test Results</div>
+              <table style="width:100%;border-collapse:collapse;">
+                <thead><tr style="background:#F8FAFC;"><th style="padding:8px 12px;font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Test</th><th style="padding:8px 12px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Result</th><th style="padding:8px 12px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Unit</th><th style="padding:8px 12px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Ref Range</th><th style="padding:8px 12px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:2px solid #E2E8F0;text-align:left;">Flag</th></tr></thead>
+                <tbody>
+                  <tr style="background:#FFF5F5;border-bottom:1px solid #E2E8F0;"><td style="padding:10px 12px;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.72rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">CBC</span><div style="font-size:0.75rem;color:#64748B;margin-top:3px;">Complete Blood Count</div></td><td style="padding:10px 12px;"><span style="font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:800;color:#DC2626;">7.8</span></td><td style="padding:10px 12px;font-size:0.8rem;color:#64748B;">10³/μL</td><td style="padding:10px 12px;font-size:0.78rem;color:#94A3B8;font-family:'JetBrains Mono',monospace;">4.5–11.0</td><td style="padding:10px 12px;"><span style="display:inline-flex;align-items:center;gap:3px;color:#DC2626;font-weight:800;font-size:0.82rem;"><i class="bi bi-arrow-up"></i> H</span></td></tr>
+                  <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:10px 12px;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.72rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">HBA1C</span><div style="font-size:0.75rem;color:#64748B;margin-top:3px;">Glycated Haemoglobin</div></td><td style="padding:10px 12px;"><span style="font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:800;color:#059669;">5.2</span></td><td style="padding:10px 12px;font-size:0.8rem;color:#64748B;">%</td><td style="padding:10px 12px;font-size:0.78rem;color:#94A3B8;font-family:'JetBrains Mono',monospace;">&lt;5.7</td><td style="padding:10px 12px;"><span style="color:#059669;font-weight:700;font-size:0.82rem;">N</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="padding:12px 22px;background:#F8FAFC;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;"><div style="display:flex;gap:14px;font-size:0.7rem;font-weight:600;color:#64748B;"><span>H = High ↑</span><span style="color:#1D4ED8;">L = Low ↓</span><span style="background:#FEE2E2;color:#DC2626;padding:1px 6px;border-radius:4px;">CR = Critical</span><span style="color:#059669;">N = Normal</span></div><div style="font-size:0.68rem;color:#94A3B8;">Results entered by lab technician. Verify clinically before use.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 9. TEST CATALOGUE ── -->
+<section class="screen-section" id="s9">
+  <div class="screen-label"><i class="bi bi-09-circle"></i> Screen 9</div>
+  <div class="screen-title">Test Catalogue</div>
+  <div class="screen-desc">Route: /tests/menus/ &nbsp;·&nbsp; Admin only &nbsp;·&nbsp; Accordion menus, assay tables, Add Menu + Add Assay modals</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/tests/menus/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Admin</div>
+        <div class="nl active"><i class="bi bi-grid"></i> Test Catalogue</div>
+        <div class="nl"><i class="bi bi-person-gear"></i> User Management</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>14:55:00</div><div class="tb-user"><div class="uav">A</div><div><div class="uname">Admin User</div><span class="ubadge ub-admin">Admin</span></div></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;justify-content:space-between;"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(245,158,11,0.18);"><i class="bi bi-grid" style="color:#FCD34D;"></i></div><div><div class="hero-title">Test Catalogue</div><div class="hero-sub">Manage test menus and individual assays</div></div></div><div style="display:flex;gap:7px;"><button class="btn btn-s btn-sm"><i class="bi bi-folder-plus"></i> Add Menu</button><button class="btn btn-p btn-sm"><i class="bi bi-plus-lg"></i> Add Assay</button></div></div></div>
+          <!-- Menu 1 open -->
+          <div style="background:#fff;border-radius:14px;border:1px solid #E2E8F0;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:800;background:linear-gradient(135deg,#1D4ED8,#3B82F6);color:#fff;padding:4px 9px;border-radius:7px;">HAEM</span>
+              <span style="font-weight:700;font-size:0.88rem;flex:1;">Haematology Panel</span>
+              <span style="font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px;background:#F1F5F9;color:#64748B;"><i class="bi bi-building" style="margin-right:3px;"></i>Haematology</span>
+              <span style="font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px;background:#EFF6FF;color:#1D4ED8;"><i class="bi bi-flask" style="margin-right:3px;"></i>4 assays</span>
+              <span style="font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px;background:#DCFCE7;color:#166534;">Active</span>
+              <i class="bi bi-chevron-up" style="color:#3B82F6;font-size:0.85rem;"></i>
+            </div>
+            <div style="border-top:1px solid #E2E8F0;">
+              <table style="width:100%;border-collapse:collapse;">
+                <thead><tr style="background:#F8FAFC;"><th style="padding:8px 14px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:1px solid #E2E8F0;text-align:left;">Code</th><th style="padding:8px 14px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:1px solid #E2E8F0;text-align:left;">Assay Name</th><th style="padding:8px 14px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:1px solid #E2E8F0;text-align:left;">Sample</th><th style="padding:8px 14px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:1px solid #E2E8F0;text-align:left;">TAT</th><th style="padding:8px 14px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:1px solid #E2E8F0;text-align:left;">Ref Range</th><th style="padding:8px 14px;font-size:0.6rem;font-weight:700;text-transform:uppercase;color:#94A3B8;border-bottom:1px solid #E2E8F0;text-align:left;">Status</th></tr></thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:9px 14px;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.7rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">CBC</span></td><td style="padding:9px 14px;font-weight:600;font-size:0.82rem;">Complete Blood Count</td><td style="padding:9px 14px;"><span style="font-size:0.68rem;font-weight:600;padding:2px 7px;border-radius:12px;background:#FEE2E2;color:#991B1B;">Blood</span></td><td style="padding:9px 14px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;">4h</td><td style="padding:9px 14px;font-size:0.76rem;color:#94A3B8;font-family:'JetBrains Mono',monospace;">4.5–11.0</td><td style="padding:9px 14px;"><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td></tr>
+                  <tr><td style="padding:9px 14px;"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.7rem;background:#EFF6FF;color:#1D4ED8;padding:2px 6px;border-radius:4px;">ESR</span></td><td style="padding:9px 14px;font-weight:600;font-size:0.82rem;">Erythrocyte Sedimentation Rate</td><td style="padding:9px 14px;"><span style="font-size:0.68rem;font-weight:600;padding:2px 7px;border-radius:12px;background:#FEE2E2;color:#991B1B;">Blood</span></td><td style="padding:9px 14px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;">2h</td><td style="padding:9px 14px;font-size:0.76rem;color:#94A3B8;font-family:'JetBrains Mono',monospace;">0–20</td><td style="padding:9px 14px;"><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Menu 2 collapsed -->
+          <div style="background:#fff;border-radius:14px;border:1px solid #E2E8F0;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:800;background:linear-gradient(135deg,#1D4ED8,#3B82F6);color:#fff;padding:4px 9px;border-radius:7px;">BIOC</span>
+              <span style="font-weight:700;font-size:0.88rem;flex:1;">Biochemistry Panel</span>
+              <span style="font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px;background:#F1F5F9;color:#64748B;"><i class="bi bi-building" style="margin-right:3px;"></i>Biochemistry</span>
+              <span style="font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px;background:#EFF6FF;color:#1D4ED8;"><i class="bi bi-flask" style="margin-right:3px;"></i>6 assays</span>
+              <span style="font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:20px;background:#DCFCE7;color:#166534;">Active</span>
+              <i class="bi bi-chevron-down" style="color:#94A3B8;font-size:0.85rem;"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 10. USER MANAGEMENT ── -->
+<section class="screen-section" id="s10">
+  <div class="screen-label"><i class="bi bi-10-circle"></i> Screen 10</div>
+  <div class="screen-title">User Management</div>
+  <div class="screen-desc">Route: /users/ &nbsp;·&nbsp; Admin only &nbsp;·&nbsp; Role pills, gradient avatars, stat count row, Create User modal</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/users/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Admin</div>
+        <div class="nl"><i class="bi bi-grid"></i> Test Catalogue</div>
+        <div class="nl active"><i class="bi bi-person-gear"></i> User Management</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>15:02:10</div><div class="tb-user"><div class="uav">A</div><div><div class="uname">Admin User</div><span class="ubadge ub-admin">Admin</span></div></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;justify-content:space-between;"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(239,68,68,0.15);"><i class="bi bi-person-gear" style="color:#FCA5A5;"></i></div><div><div class="hero-title">User Management</div><div class="hero-sub">Create and manage system users and roles</div></div></div><button class="btn btn-p btn-sm"><i class="bi bi-person-plus"></i> Add User</button></div></div>
+          <div style="display:flex;gap:10px;margin-bottom:14px;">
+            <div style="background:#fff;border-radius:10px;border:1px solid #E2E8F0;padding:11px 16px;display:flex;flex-direction:column;"><div style="font-size:1.2rem;font-weight:800;font-family:'JetBrains Mono',monospace;">1</div><div style="font-size:0.62rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Admin</div></div>
+            <div style="background:#fff;border-radius:10px;border:1px solid #E2E8F0;padding:11px 16px;display:flex;flex-direction:column;"><div style="font-size:1.2rem;font-weight:800;font-family:'JetBrains Mono',monospace;">1</div><div style="font-size:0.62rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Physician</div></div>
+            <div style="background:#fff;border-radius:10px;border:1px solid #E2E8F0;padding:11px 16px;display:flex;flex-direction:column;"><div style="font-size:1.2rem;font-weight:800;font-family:'JetBrains Mono',monospace;">1</div><div style="font-size:0.62rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Nurse</div></div>
+            <div style="background:#fff;border-radius:10px;border:1px solid #E2E8F0;padding:11px 16px;display:flex;flex-direction:column;"><div style="font-size:1.2rem;font-weight:800;font-family:'JetBrains Mono',monospace;">1</div><div style="font-size:0.62rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Phlebotomist</div></div>
+            <div style="background:#fff;border-radius:10px;border:1px solid #E2E8F0;padding:11px 16px;display:flex;flex-direction:column;"><div style="font-size:1.2rem;font-weight:800;font-family:'JetBrains Mono',monospace;">1</div><div style="font-size:0.62rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">LabTech</div></div>
+            <div style="background:#EFF6FF;border-radius:10px;border:1px solid #BFDBFE;padding:11px 16px;display:flex;flex-direction:column;"><div style="font-size:1.2rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:#1D4ED8;">5</div><div style="font-size:0.62rem;color:#3B82F6;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;">Total Users</div></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-htitle"><i class="bi bi-people"></i> System Users</div></div>
+            <table class="tbl">
+              <thead><tr><th>User</th><th>Employee ID</th><th>Username</th><th>Role</th><th>Department</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#DC2626,#EF4444);">A</div><div style="font-weight:600;font-size:0.82rem;">Admin User</div></div></td><td><span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;background:#F1F5F9;color:#64748B;padding:2px 6px;border-radius:4px;border:1px solid #E2E8F0;">EMP-001</span></td><td style="font-size:0.8rem;color:#64748B;">admin</td><td><span class="rp rp-admin"><i class="bi bi-shield-check"></i> Admin</span></td><td style="font-size:0.8rem;color:#64748B;">IT</td><td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6);">S</div><div style="font-weight:600;font-size:0.82rem;">Dr. Smith</div></div></td><td><span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;background:#F1F5F9;color:#64748B;padding:2px 6px;border-radius:4px;border:1px solid #E2E8F0;">EMP-002</span></td><td style="font-size:0.8rem;color:#64748B;">dr.smith</td><td><span class="rp rp-phys"><i class="bi bi-heart-pulse"></i> Physician</span></td><td style="font-size:0.8rem;color:#64748B;">General Medicine</td><td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#0891B2,#06B6D4);">J</div><div style="font-weight:600;font-size:0.82rem;">Nurse Jones</div></div></td><td><span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;background:#F1F5F9;color:#64748B;padding:2px 6px;border-radius:4px;border:1px solid #E2E8F0;">EMP-003</span></td><td style="font-size:0.8rem;color:#64748B;">nurse.jones</td><td><span class="rp rp-nurse"><i class="bi bi-bandaid"></i> Nurse</span></td><td style="font-size:0.8rem;color:#64748B;">Outpatient</td><td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#D97706,#F59E0B);">P</div><div style="font-weight:600;font-size:0.82rem;">Phlebotomist</div></div></td><td><span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;background:#F1F5F9;color:#64748B;padding:2px 6px;border-radius:4px;border:1px solid #E2E8F0;">EMP-004</span></td><td style="font-size:0.8rem;color:#64748B;">phlebotomist</td><td><span class="rp rp-phle"><i class="bi bi-droplet"></i> Phlebotomist</span></td><td style="font-size:0.8rem;color:#64748B;">Phlebotomy</td><td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="background:linear-gradient(135deg,#059669,#10B981);">T</div><div style="font-weight:600;font-size:0.82rem;">Lab Tech</div></div></td><td><span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;background:#F1F5F9;color:#64748B;padding:2px 6px;border-radius:4px;border:1px solid #E2E8F0;">EMP-005</span></td><td style="font-size:0.8rem;color:#64748B;">lab.tech</td><td><span class="rp rp-tech"><i class="bi bi-flask"></i> LabTechnician</span></td><td style="font-size:0.8rem;color:#64748B;">Pathology</td><td><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;background:#DCFCE7;color:#166534;"><span style="width:5px;height:5px;border-radius:50%;background:#22C55E;"></span>Active</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 11. CLINICAL RESULTS ── -->
+<section class="screen-section" id="s11">
+  <div class="screen-label"><i class="bi bi-11-circle"></i> Screen 11</div>
+  <div class="screen-title">Clinical Result View</div>
+  <div class="screen-desc">Route: /results/ &nbsp;·&nbsp; Physician, Nurse &nbsp;·&nbsp; Patient profile card, order history, locked/unlocked reports</div>
+  <div class="screen-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><div class="browser-dot" style="background:#EF4444;"></div><div class="browser-dot" style="background:#F59E0B;"></div><div class="browser-dot" style="background:#10B981;"></div></div>
+      <div class="browser-url">http://127.0.0.1:8000/results/</div>
+    </div>
+    <div class="page-wrap">
+      <div class="sidebar">
+        <div class="sl"><div class="sl-icon"><i class="bi bi-activity"></i></div><div><div class="sl-t">LIS Portal</div><div class="sl-s">Laboratory Information System</div></div></div>
+        <div class="nsec">Reports</div>
+        <div class="nl active"><i class="bi bi-file-earmark-text"></i> Lab Reports</div>
+      </div>
+      <div class="content">
+        <div class="topbar"><div class="tb-clock"><i class="bi bi-clock"></i>11:30:00</div><div class="tb-user"><div class="uav" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6);">P</div><div><div class="uname">Dr. Smith</div><span class="ubadge" style="background:#DBEAFE;color:#1D4ED8;">Physician</span></div></div></div>
+        <div class="pb">
+          <div class="hero"><div style="display:flex;align-items:center;gap:14px;"><div class="hicon" style="background:rgba(59,130,246,0.18);"><i class="bi bi-file-earmark-text" style="color:#60A5FA;"></i></div><div><div class="hero-title">Clinical Result View</div><div class="hero-sub">Search for a patient to view their completed lab reports</div></div></div></div>
+          <div style="background:#fff;border-radius:12px;border:1px solid #E2E8F0;padding:16px 18px;margin-bottom:14px;">
+            <div style="margin-bottom:6px;font-size:0.76rem;font-weight:600;color:#64748B;">Search Patient</div>
+            <div style="position:relative;"><i class="bi bi-search" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:0.85rem;"></i><input class="inp" style="padding-left:34px;" value="John Doe"></div>
+          </div>
+          <!-- Patient profile card -->
+          <div style="background:linear-gradient(135deg,#0C1E3E,#0A1628);border-radius:14px;padding:20px 22px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-30px;right:-30px;width:130px;height:130px;background:radial-gradient(circle,rgba(59,130,246,0.2) 0%,transparent 70%);border-radius:50%;"></div>
+            <div style="display:flex;align-items:center;gap:16px;position:relative;">
+              <div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.95rem;box-shadow:0 4px 12px rgba(59,130,246,0.4);flex-shrink:0;">JD</div>
+              <div style="flex:1;"><div style="font-size:1rem;font-weight:800;">John Doe</div><div style="font-size:0.76rem;color:#94A3B8;margin-top:2px;"></div></div>
+              <span style="background:rgba(16,185,129,0.2);color:#34D399;padding:3px 11px;border-radius:20px;font-size:0.68rem;font-weight:700;border:1px solid rgba(16,185,129,0.3);">Active</span>
+            </div>
+            <div style="display:flex;gap:20px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
+              <div><div style="font-size:0.58rem;color:#4B6280;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;margin-bottom:2px;">MRN</div><span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#E2E8F0;padding:2px 6px;border-radius:4px;">PAT-20260001</span></div>
+              <div><div style="font-size:0.58rem;color:#4B6280;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;margin-bottom:2px;">Age</div><div style="font-weight:600;color:#E2E8F0;font-size:0.82rem;">35y</div></div>
+              <div><div style="font-size:0.58rem;color:#4B6280;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;margin-bottom:2px;">Gender</div><div style="font-weight:600;color:#E2E8F0;font-size:0.82rem;">Male</div></div>
+              <div><div style="font-size:0.58rem;color:#4B6280;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;margin-bottom:2px;">Nationality</div><div style="font-weight:600;color:#E2E8F0;font-size:0.82rem;">American</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-htitle"><i class="bi bi-clock-history"></i> Order History <span style="background:#F1F5F9;color:#94A3B8;font-size:0.62rem;font-weight:700;padding:1px 7px;border-radius:10px;">3 orders</span></div></div>
+            <table class="tbl">
+              <thead><tr><th>Order No</th><th>Tests</th><th>Ordered At</th><th>Status</th><th style="text-align:right;">Report</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.8rem;">ORD-202605003</td><td><span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;">3 tests</span></td><td><div style="font-size:0.78rem;">10 May 2026</div><div style="font-size:0.7rem;color:#94A3B8;">09:30</div></td><td><span class="sp sp-d">Completed</span></td><td style="text-align:right;"><a class="btn btn-g btn-sm" style="text-decoration:none;"><i class="bi bi-file-earmark-text"></i> View Report</a></td></tr>
+                <tr><td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.8rem;">ORD-202605001</td><td><span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:20px;font-size:0.67rem;font-weight:700;">2 tests</span></td><td><div style="font-size:0.78rem;">11 May 2026</div><div style="font-size:0.7rem;color:#94A3B8;">14:22</div></td><td><span class="sp sp-o">Ordered</span></td><td style="text-align:right;"><span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:7px;font-size:0.72rem;font-weight:600;background:#F1F5F9;color:#94A3B8;border:1px solid #E2E8F0;cursor:not-allowed;"><i class="bi bi-lock"></i> Pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- end main -->
+</body>
+</html>

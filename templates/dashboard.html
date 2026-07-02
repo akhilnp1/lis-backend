@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Quick Actions */
+  .quick-action-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text-secondary); text-decoration: none;
+    font-size: 0.845rem; font-weight: 600;
+    transition: var(--tr);
+  }
+  .quick-action-btn:hover {
+    background: var(--surface); color: var(--accent);
+    border-color: var(--accent); transform: translateX(3px);
+    box-shadow: var(--shadow-sm);
+  }
+  .qa-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; flex-shrink: 0;
+  }
+
+  /* Order row */
+  .order-row-item { border-bottom: 1px solid var(--border); }
+  .order-row-item:last-child { border-bottom: none; }
+  .order-row-item:hover { background: var(--surface-2); }
+
+  /* Counter animation */
+  @keyframes countUp {
+    from { opacity: 0; transform: scale(0.7); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .pill-val { animation: countUp 0.4s cubic-bezier(0.34,1.56,0.64,1) backwards; }
+  .stat-pill:nth-child(1) .pill-val { animation-delay: .1s; }
+  .stat-pill:nth-child(2) .pill-val { animation-delay: .18s; }
+  .stat-pill:nth-child(3) .pill-val { animation-delay: .26s; }
+  .stat-pill:nth-child(4) .pill-val { animation-delay: .34s; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="page-hero animate-fade-up">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="hero-icon" style="background:rgba(59,130,246,0.15);">
+        <i class="bi bi-speedometer2" style="color:#60A5FA;font-size:1.25rem;"></i>
+      </div>
+      <div>
+        <div class="page-hero-title">Dashboard</div>
+        <div class="page-hero-sub">
+          {% if user.user_master %}{{ user.user_master.role }}{% else %}Admin{% endif %} View &nbsp;·&nbsp;
+          <span id="dateDisplay"></span>
+        </div>
+      </div>
+    </div>
+    <a href="/orders/entry/" class="btn-lis btn-primary-lis btn-sm-lis">
+      <i class="bi bi-plus-lg"></i> New Order
+    </a>
+  </div>
+</div>
+
+<!-- Stat Pills -->
+<div class="stat-pills">
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:#EFF6FF;"><i class="bi bi-clipboard-check" style="color:#3B82F6;"></i></div>
+    <div><div class="pill-val" id="statOrdered">–</div><div class="pill-lbl">Ordered</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:#FEF3C7;"><i class="bi bi-droplet-half" style="color:#F59E0B;"></i></div>
+    <div><div class="pill-val" id="statCollected">–</div><div class="pill-lbl">Collected</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:#F3E8FF;"><i class="bi bi-flask" style="color:#8B5CF6;"></i></div>
+    <div><div class="pill-val" id="statInLab">–</div><div class="pill-lbl">In-Lab</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:#DCFCE7;"><i class="bi bi-check-circle" style="color:#10B981;"></i></div>
+    <div><div class="pill-val" id="statCompleted">–</div><div class="pill-lbl">Completed</div></div>
+  </div>
+</div>
+
+<!-- Two columns -->
+<div class="row g-3">
+  <!-- Quick Actions -->
+  <div class="col-lg-4">
+    <div class="card-modern animate-fade-up delay-1" style="height:100%;">
+      <div class="card-header-modern">
+        <div class="card-header-title"><i class="bi bi-lightning-charge"></i> Quick Actions</div>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:8px;">
+        <a href="/patients/register/" class="quick-action-btn">
+          <div class="qa-icon" style="background:#EFF6FF;"><i class="bi bi-person-plus" style="color:#3B82F6;"></i></div>
+          Register New Patient
+        </a>
+        <a href="/orders/entry/" class="quick-action-btn">
+          <div class="qa-icon" style="background:#F3E8FF;"><i class="bi bi-clipboard-plus" style="color:#8B5CF6;"></i></div>
+          New Lab Order
+        </a>
+        <a href="/orders/phlebotomist/" class="quick-action-btn">
+          <div class="qa-icon" style="background:#FEF3C7;"><i class="bi bi-droplet" style="color:#F59E0B;"></i></div>
+          Phlebotomist Worklist
+        </a>
+        <a href="/orders/technician/" class="quick-action-btn">
+          <div class="qa-icon" style="background:#DCFCE7;"><i class="bi bi-flask" style="color:#10B981;"></i></div>
+          Technician Worklist
+        </a>
+        <a href="/results/" class="quick-action-btn">
+          <div class="qa-icon" style="background:#FEE2E2;"><i class="bi bi-file-earmark-text" style="color:#EF4444;"></i></div>
+          View Lab Reports
+        </a>
+        <a href="/patients/" class="quick-action-btn">
+          <div class="qa-icon" style="background:#F0FDF4;"><i class="bi bi-people" style="color:#22C55E;"></i></div>
+          Patient List
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="col-lg-8">
+    <div class="card-modern animate-fade-up delay-2">
+      <div class="card-header-modern">
+        <div class="card-header-title">
+          <i class="bi bi-clock-history"></i> Recent Orders
+          <span style="background:var(--surface-3);color:var(--text-muted);font-size:0.68rem;font-weight:600;padding:2px 8px;border-radius:10px;" id="recentCount"></span>
+        </div>
+        <a href="/orders/entry/" class="btn-lis btn-primary-lis btn-sm-lis"><i class="bi bi-plus"></i> New</a>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="lis-table" id="recentTable">
+          <thead>
+            <tr>
+              <th>Order No</th>
+              <th>Patient</th>
+              <th>Tests</th>
+              <th>Status</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="recentOrders">
+            <tr><td colspan="5">
+              <div class="empty-state" style="padding:40px 20px;">
+                <span class="spinner-border" style="color:var(--accent);margin-bottom:12px;display:block;margin-left:auto;margin-right:auto;"></span>
+                <div class="empty-title">Loading recent orders…</div>
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('dateDisplay').textContent =
+    new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+const STATUS_MAP = {
+  1:{label:'Ordered',   cls:'s-ordered'},
+  2:{label:'Collected', cls:'s-collected'},
+  3:{label:'In-Lab',    cls:'s-inlab'},
+  4:{label:'Completed', cls:'s-completed'},
+};
+
+async function loadDashboard() {
+    try {
+        const [r1,r2,r3,r4,rRecent] = await Promise.all([
+            fetch('/api/v1/orders/?status=1',{headers:{'Authorization':'Bearer '+accessToken}}),
+            fetch('/api/v1/orders/?status=2',{headers:{'Authorization':'Bearer '+accessToken}}),
+            fetch('/api/v1/orders/?status=3',{headers:{'Authorization':'Bearer '+accessToken}}),
+            fetch('/api/v1/orders/?status=4',{headers:{'Authorization':'Bearer '+accessToken}}),
+            fetch('/api/v1/orders/?page_size=8',{headers:{'Authorization':'Bearer '+accessToken}}),
+        ]);
+        const [d1,d2,d3,d4,dR] = await Promise.all([r1.json(),r2.json(),r3.json(),r4.json(),rRecent.json()]);
+
+        // Animate numbers
+        function animateNum(el, target) {
+            let cur = 0; const step = Math.ceil(target / 20);
+            const t = setInterval(() => {
+                cur = Math.min(cur + step, target);
+                el.textContent = cur;
+                if (cur >= target) clearInterval(t);
+            }, 40);
+        }
+        animateNum(document.getElementById('statOrdered'), d1.count||0);
+        animateNum(document.getElementById('statCollected'), d2.count||0);
+        animateNum(document.getElementById('statInLab'), d3.count||0);
+        animateNum(document.getElementById('statCompleted'), d4.count||0);
+
+        const orders = dR.results || [];
+        document.getElementById('recentCount').textContent = orders.length + ' orders';
+
+        const tbody = document.getElementById('recentOrders');
+        if (!orders.length) {
+            tbody.innerHTML = `<tr><td colspan="5">
+                <div class="empty-state">
+                    <i class="bi bi-inbox empty-icon"></i>
+                    <div class="empty-title">No orders yet</div>
+                    <div class="empty-sub">Orders will appear here once created</div>
+                </div>
+            </td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = orders.map((o,i) => {
+            const s = STATUS_MAP[o.order_status] || {label:'Unknown', cls:'s-ordered'};
+            const ini = (o.patient_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+            const t = new Date(o.ordered_at);
+            return `<tr class="order-row-item" style="animation:fadeUp 0.35s ease ${i*0.04}s backwards">
+                <td>
+                    <span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1D4ED8;font-size:0.83rem;">${o.order_no}</span>
+                </td>
+                <td>
+                    <div style="display:flex;align-items:center;gap:9px;">
+                        <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.7rem;flex-shrink:0;">${ini}</div>
+                        <div>
+                            <div style="font-weight:600;font-size:0.85rem;">${o.patient_name}</div>
+                            <span class="mrn-tag">${o.patient_mrn}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span style="background:#EFF6FF;color:#1D4ED8;padding:3px 9px;border-radius:20px;font-size:0.72rem;font-weight:700;">
+                        ${o.test_count} test${o.test_count!==1?'s':''}
+                    </span>
+                </td>
+                <td><span class="status-pill ${s.cls}">${s.label}</span></td>
+                <td>
+                    <div style="font-size:0.8rem;color:var(--text-secondary);">${t.toLocaleDateString()}</div>
+                    <div style="font-size:0.73rem;color:var(--text-muted);">${t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
+                </td>
+            </tr>`;
+        }).join('');
+    } catch(e) {
+        document.getElementById('recentOrders').innerHTML =
+            '<tr><td colspan="5"><div class="empty-state"><i class="bi bi-wifi-off empty-icon" style="color:#FCA5A5;"></i><div class="empty-title" style="color:#EF4444;">Failed to load data</div></div></td></tr>';
+    }
+}
+loadDashboard();
+</script>
+{% endblock %}

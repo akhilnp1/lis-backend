@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}Lab Report – {{ order.order_no }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .report-wrap { max-width: 900px; }
+
+  /* Print-ready report card */
+  #reportCard {
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  /* Report header */
+  .report-header {
+    background: linear-gradient(135deg, #0C1E3E, #0A1628, #102238);
+    color: #fff; padding: 28px 32px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px; position: relative; overflow: hidden;
+  }
+  .report-header::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  .rh-brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px; }
+  .rh-sub { color: #64748B; font-size: 0.78rem; margin-top: 3px; }
+  .rh-order { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700; color: #93C5FD; }
+  .rh-date { font-size: 0.75rem; color: #64748B; margin-top: 4px; text-align: right; }
+
+  /* Info section */
+  .info-section { padding: 24px 32px; border-bottom: 1px solid var(--border); }
+  .info-heading {
+    font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--text-muted); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .info-grid { display: grid; grid-template-columns: 140px 1fr; gap: 6px 0; }
+  .info-key { font-size: 0.8rem; color: var(--text-muted); padding: 4px 0; }
+  .info-val { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); padding: 4px 0; }
+
+  /* Results section */
+  .results-section { padding: 24px 32px; }
+  .report-table { width: 100%; border-collapse: collapse; }
+  .report-table thead th {
+    padding: 10px 14px; font-size: 0.66rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--text-muted); background: var(--surface-2);
+    border-bottom: 2px solid var(--border); white-space: nowrap;
+  }
+  .report-table tbody tr { border-bottom: 1px solid var(--border); transition: var(--tr); }
+  .report-table tbody tr:last-child { border-bottom: none; }
+  .report-table tbody tr:hover { background: var(--surface-2); }
+  .report-table td { padding: 13px 14px; vertical-align: middle; }
+  .rt-assay-code { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; background: #EFF6FF; color: #1D4ED8; padding: 2px 7px; border-radius: 5px; display: inline-block; }
+  .rt-result { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 800; }
+
+  /* Flags */
+  .flag-H  { color: #DC2626; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+  .flag-L  { color: #1D4ED8; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+  .flag-N  { color: #059669; font-weight: 700; }
+  .flag-CR { color: #DC2626; font-weight: 800; background: #FEE2E2; padding: 2px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; }
+  .flag-dash { color: var(--text-muted); }
+
+  /* Row highlight for abnormal */
+  .row-H, .row-CR { background: #FFF5F5 !important; }
+  .row-L { background: #EFF6FF !important; }
+
+  /* Footer legend */
+  .report-footer {
+    padding: 16px 32px; background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+
+  /* Print styles */
+  @media print {
+    .lis-sidebar, .lis-topbar, .no-print { display: none !important; }
+    .lis-main { margin-left: 0 !important; }
+    .lis-body { padding: 0 !important; }
+    #reportCard { box-shadow: none !important; border: none !important; }
+    .report-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .row-H, .row-L, .row-CR { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if error %}
+<div style="background:#FEE2E2;border:1px solid #FECACA;border-radius:var(--radius-lg);padding:20px 24px;display:flex;align-items:center;gap:14px;margin-bottom:20px;animation:fadeUp 0.35s ease;">
+  <div style="width:44px;height:44px;background:#EF4444;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+    <i class="bi bi-exclamation-triangle-fill" style="color:#fff;font-size:1.1rem;"></i>
+  </div>
+  <div>
+    <div style="font-weight:700;color:#991B1B;margin-bottom:2px;">Report Unavailable</div>
+    <div style="font-size:0.85rem;color:#B91C1C;">The order must be <strong>Completed</strong> before the lab report can be viewed.</div>
+  </div>
+</div>
+<a href="/results/" class="btn-lis btn-secondary-lis"><i class="bi bi-arrow-left"></i> Back to Results</a>
+
+{% else %}
+
+<!-- Actions bar (no-print) -->
+<div class="d-flex justify-content-between align-items-center mb-4 no-print animate-fade-up">
+  <div>
+    <h4 style="font-weight:800;margin:0;font-size:1.2rem;">Lab Report</h4>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.83rem;color:var(--text-muted);margin-top:2px;">{{ order.order_no }}</div>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button class="btn-lis btn-secondary-lis" onclick="window.history.back()"><i class="bi bi-arrow-left"></i> Back</button>
+    <button class="btn-lis btn-primary-lis" onclick="window.print()"><i class="bi bi-printer"></i> Print / PDF</button>
+  </div>
+</div>
+
+<div class="report-wrap animate-fade-up delay-1">
+<div id="reportCard">
+
+  <!-- Header -->
+  <div class="report-header">
+    <div>
+      <div class="rh-brand"><i class="bi bi-activity" style="margin-right:8px;color:#60A5FA;"></i>Laboratory Report</div>
+      <div class="rh-sub">Laboratory Information System</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="rh-order">{{ order.order_no }}</div>
+      <div class="rh-date">Printed: {% now "d M Y H:i" %}</div>
+      <div style="margin-top:8px;">
+        <span style="background:rgba(16,185,129,0.2);color:#34D399;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;border:1px solid rgba(16,185,129,0.3);">
+          <i class="bi bi-check-circle-fill" style="margin-right:4px;"></i>Completed
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient + Order Info -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);" class="responsive-info-grid">
+    <div class="info-section" style="border-right:1px solid var(--border);">
+      <div class="info-heading"><i class="bi bi-person"></i> Patient Information</div>
+      <div class="info-grid">
+        <div class="info-key">Patient Name</div>
+        <div class="info-val">{{ order.patient.patient_name }}</div>
+        <div class="info-key">MRN</div>
+        <div class="info-val"><span class="mrn-tag">{{ order.patient.mrn }}</span></div>
+        <div class="info-key">Age / Gender</div>
+        <div class="info-val">{{ order.patient.age }} years &nbsp;/&nbsp; {{ order.patient.gender }}</div>
+        <div class="info-key">Nationality</div>
+        <div class="info-val">{{ order.patient.nationality }}</div>
+      </div>
+    </div>
+    <div class="info-section">
+      <div class="info-heading"><i class="bi bi-clipboard"></i> Order Details</div>
+      <div class="info-grid">
+        <div class="info-key">Order No.</div>
+        <div class="info-val" style="font-family:'JetBrains Mono',monospace;color:#1D4ED8;">{{ order.order_no }}</div>
+        <div class="info-key">Ordered By</div>
+        <div class="info-val">{{ order.ordered_by.full_name }}</div>
+        <div class="info-key">Ordered At</div>
+        <div class="info-val">{{ order.ordered_at|date:"d M Y H:i" }}</div>
+        <div class="info-key">Collected At</div>
+        <div class="info-val">{{ order.collected_at|date:"d M Y H:i"|default:"–" }}</div>
+        <div class="info-key">Received In Lab</div>
+        <div class="info-val">{{ order.received_at|date:"d M Y H:i"|default:"–" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-section">
+    <div class="info-heading" style="margin-bottom:16px;"><i class="bi bi-flask"></i> Test Results</div>
+    <div style="overflow-x:auto;">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>Test</th>
+            <th>Result</th>
+            <th>Unit</th>
+            <th>Reference Range</th>
+            <th>Flag</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in results %}
+          <tr class="{% if result.flag == 'H' or result.flag == 'CR' %}row-H{% elif result.flag == 'L' %}row-L{% endif %}">
+            <td>
+              <span class="rt-assay-code">{{ result.assay.assay_code }}</span>
+              <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">{{ result.assay.assay_name }}</div>
+            </td>
+            <td>
+              <span class="rt-result {% if result.flag == 'H' or result.flag == 'CR' %}flag-H{% elif result.flag == 'L' %}flag-L{% endif %}">
+                {{ result.result_value }}
+              </span>
+            </td>
+            <td style="font-size:0.85rem;color:var(--text-secondary);">{{ result.unit|default:"–" }}</td>
+            <td style="font-size:0.82rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">{{ result.normal_range|default:"–" }}</td>
+            <td>
+              {% if result.flag %}
+                <span class="flag-{{ result.flag }}">
+                  {% if result.flag == 'H' %}<i class="bi bi-arrow-up"></i>{% elif result.flag == 'L' %}<i class="bi bi-arrow-down"></i>{% elif result.flag == 'CR' %}<i class="bi bi-exclamation-triangle"></i>{% endif %}
+                  {{ result.flag }}
+                </span>
+              {% else %}<span class="flag-dash">–</span>{% endif %}
+            </td>
+            <td style="font-size:0.82rem;color:var(--text-secondary);">{{ result.remarks|default:"–" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6">
+            <div class="empty-state" style="padding:32px;">
+              <i class="bi bi-clipboard empty-icon"></i>
+              <div class="empty-title">No results recorded</div>
+            </div>
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer legend -->
+  <div class="report-footer">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <div class="legend-item"><span class="flag-H" style="font-size:0.8rem;">H</span> High</div>
+      <div class="legend-item"><span class="flag-L" style="font-size:0.8rem;">L</span> Low</div>
+      <div class="legend-item"><span style="background:#FEE2E2;color:#DC2626;padding:1px 6px;border-radius:4px;font-weight:700;font-size:0.75rem;">CR</span> Critical</div>
+      <div class="legend-item"><span class="flag-N" style="font-size:0.8rem;">N</span> Normal</div>
+    </div>
+    <div style="font-size:0.73rem;color:var(--text-muted);text-align:right;max-width:280px;">
+      Results entered by lab technician. Verify clinically before use.
+    </div>
+  </div>
+
+</div><!-- end reportCard -->
+</div><!-- end report-wrap -->
+
+{% endif %}
+{% endblock %}

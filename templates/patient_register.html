@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}{% if patient %}Edit Patient{% else %}Register Patient{% endif %} – LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-section { margin-bottom: 24px; }
+  .section-label {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+  .field-error { font-size:0.74rem; color:var(--accent-red); margin-top:4px; display:none; }
+  .lis-input.is-error { border-color:var(--accent-red); }
+  .guide-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; position:sticky; top:80px; }
+  .guide-item { padding:12px 16px; border-bottom:1px solid var(--border); }
+  .guide-item:last-child { border-bottom:none; }
+  .guide-key { font-size:0.76rem; font-weight:700; color:var(--text-primary); margin-bottom:3px; }
+  .guide-val { font-size:0.73rem; color:var(--text-muted); line-height:1.4; }
+  .req-star { color:var(--accent-red); }
+  .form-success {
+    padding:14px 16px; background:#DCFCE7; border:1px solid #BBF7D0; border-radius:10px;
+    display:flex; align-items:center; gap:10px; font-size:0.875rem; color:#166534; font-weight:500;
+    animation:fadeUp 0.3s ease;
+  }
+  .form-error-box {
+    padding:14px 16px; background:#FEE2E2; border:1px solid #FECACA; border-radius:10px;
+    display:flex; align-items:center; gap:10px; font-size:0.875rem; color:#991B1B; font-weight:500;
+    animation:fadeUp 0.3s ease;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-hero animate-fade-up">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="hero-icon" style="background:rgba(16,185,129,0.15);">
+        <i class="bi bi-person-vcard" style="color:#34D399;font-size:1.2rem;"></i>
+      </div>
+      <div>
+        <div class="page-hero-title">{% if patient %}Edit Patient Record{% else %}Register New Patient{% endif %}</div>
+        <div class="page-hero-sub">{% if patient %}Update patient demographics{% else %}Create a new patient record in the system{% endif %}</div>
+      </div>
+    </div>
+    <a href="/patients/" class="btn-lis btn-secondary-lis"><i class="bi bi-arrow-left"></i> Back to List</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Main Form -->
+  <div class="col-lg-8">
+    <div class="card-modern animate-fade-up delay-1">
+      <div class="card-header-modern">
+        <div class="card-header-title"><i class="bi bi-person"></i> Patient Demographics</div>
+      </div>
+      <div style="padding:22px;">
+        <div id="formAlert" style="margin-bottom:16px;"></div>
+        <form id="patientForm">
+          {% csrf_token %}
+
+          <div class="form-section">
+            <div class="section-label"><i class="bi bi-id-card"></i> Identification</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="lis-label">MRN <span class="req-star">*</span></label>
+                <div style="display:flex;gap:8px;">
+                  <input type="text" class="lis-input" id="mrn" name="mrn"
+                         value="{% if patient %}{{ patient.mrn }}{% endif %}"
+                         placeholder="Auto-generated" style="flex:1;">
+                  <button type="button" class="btn-lis btn-secondary-lis" id="genMrn" title="Generate MRN" style="padding:9px 13px;flex-shrink:0;">
+                    <i class="bi bi-arrow-clockwise"></i>
+                  </button>
+                </div>
+                <div class="field-error" id="mrn-err"></div>
+              </div>
+              <div class="col-md-6">
+                <label class="lis-label">Status <span class="req-star">*</span></label>
+                <select class="lis-select" id="status" name="status">
+                  <option value="Active" {% if not patient or patient.status == 'Active' %}selected{% endif %}>Active</option>
+                  <option value="Inactive" {% if patient and patient.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-label"><i class="bi bi-person-lines-fill"></i> Personal Information</div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="lis-label">Patient Name <span class="req-star">*</span></label>
+                <input type="text" class="lis-input" id="patient_name" name="patient_name"
+                       maxlength="150" placeholder="Full legal name"
+                       value="{% if patient %}{{ patient.patient_name }}{% endif %}" required>
+                <div class="field-error" id="name-err"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="lis-label">Age (years) <span class="req-star">*</span></label>
+                <input type="number" class="lis-input" id="age" name="age"
+                       min="0" max="150" placeholder="0–150"
+                       value="{% if patient %}{{ patient.age }}{% endif %}" required>
+                <div class="field-error" id="age-err"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="lis-label">Gender <span class="req-star">*</span></label>
+                <select class="lis-select" id="gender" name="gender" required>
+                  <option value="">Select Gender</option>
+                  <option {% if patient and patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                  <option {% if patient and patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                  <option {% if patient and patient.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+                <div class="field-error" id="gender-err"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="lis-label">Date of Birth</label>
+                <input type="date" class="lis-input" id="dob" name="dob"
+                       value="{% if patient and patient.dob %}{{ patient.dob|date:'Y-m-d' }}{% endif %}">
+              </div>
+              <div class="col-md-6">
+                <label class="lis-label">Nationality <span class="req-star">*</span></label>
+                <input type="text" class="lis-input" id="nationality" name="nationality"
+                       placeholder="e.g. Indian, American"
+                       value="{% if patient %}{{ patient.nationality }}{% endif %}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="lis-label">Phone</label>
+                <div class="input-icon-wrap">
+                  <i class="bi bi-telephone in-icon"></i>
+                  <input type="tel" class="lis-input" id="phone" name="phone"
+                         placeholder="+1 555 0000"
+                         value="{% if patient %}{{ patient.phone|default:'' }}{% endif %}">
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="lis-label">Email</label>
+                <div class="input-icon-wrap">
+                  <i class="bi bi-envelope in-icon"></i>
+                  <input type="email" class="lis-input" id="email" name="email"
+                         placeholder="patient@example.com"
+                         value="{% if patient %}{{ patient.email|default:'' }}{% endif %}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:8px;">
+            <button type="submit" class="btn-lis btn-success-lis" id="saveBtn">
+              <i class="bi bi-check2-circle"></i>
+              {% if patient %}Update Patient{% else %}Register Patient{% endif %}
+            </button>
+            <button type="button" class="btn-lis btn-secondary-lis" onclick="window.location='/patients/'">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide -->
+  <div class="col-lg-4">
+    <div class="guide-card animate-fade-up delay-2">
+      <div class="card-header-modern">
+        <div class="card-header-title"><i class="bi bi-info-circle"></i> Field Guide</div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-key">MRN <span class="req-star">*</span></div>
+        <div class="guide-val">Auto-generated (PAT-XXXXXXXX) or enter manually. Must be unique across all patients.</div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-key">Patient Name <span class="req-star">*</span></div>
+        <div class="guide-val">Full legal name. Maximum 150 characters.</div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-key">Age <span class="req-star">*</span></div>
+        <div class="guide-val">Whole number 0–150. Auto-calculated when Date of Birth is entered.</div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-key">Gender <span class="req-star">*</span></div>
+        <div class="guide-val">Select Male, Female, or Other.</div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-key">Date of Birth</div>
+        <div class="guide-val">Optional. Used to auto-calculate age.</div>
+      </div>
+      <div style="padding:14px 16px;background:var(--surface-2);">
+        <div style="font-size:0.73rem;color:var(--text-muted);">
+          <span class="req-star">*</span> Required fields must be filled before saving.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const patientId = {% if patient %}{{ patient.id }}{% else %}null{% endif %};
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+document.getElementById('genMrn').addEventListener('click', () => {
+    document.getElementById('mrn').value = 'PAT-' + Date.now().toString().slice(-8);
+});
+
+document.getElementById('dob').addEventListener('change', function () {
+    const dob = new Date(this.value);
+    if (!isNaN(dob)) {
+        document.getElementById('age').value = Math.floor((Date.now()-dob.getTime())/(365.25*24*3600*1000));
+    }
+});
+
+function clearErrors() {
+    document.querySelectorAll('.lis-input.is-error').forEach(el => el.classList.remove('is-error'));
+    document.querySelectorAll('.field-error').forEach(el => { el.style.display='none'; el.textContent=''; });
+}
+
+function showFieldErr(fieldId, errId, msg) {
+    document.getElementById(fieldId).classList.add('is-error');
+    const err = document.getElementById(errId);
+    err.textContent = msg; err.style.display = 'block';
+}
+
+function validate() {
+    clearErrors(); let valid = true;
+    if (!document.getElementById('mrn').value.trim()) { showFieldErr('mrn','mrn-err','MRN is required'); valid=false; }
+    if (!document.getElementById('patient_name').value.trim()) { showFieldErr('patient_name','name-err','Patient name is required'); valid=false; }
+    const age = parseInt(document.getElementById('age').value);
+    if (isNaN(age)||age<0||age>150) { showFieldErr('age','age-err','Age must be 0–150'); valid=false; }
+    if (!document.getElementById('gender').value) { showFieldErr('gender','gender-err','Please select a gender'); valid=false; }
+    return valid;
+}
+
+document.getElementById('patientForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;border-width:2px;"></span> Saving…';
+
+    const payload = {
+        mrn: document.getElementById('mrn').value.trim(),
+        patient_name: document.getElementById('patient_name').value.trim(),
+        age: parseInt(document.getElementById('age').value),
+        gender: document.getElementById('gender').value,
+        nationality: document.getElementById('nationality').value.trim(),
+        status: document.getElementById('status').value,
+        dob: document.getElementById('dob').value || null,
+        phone: document.getElementById('phone').value.trim() || null,
+        email: document.getElementById('email').value.trim() || null,
+    };
+
+    const url = patientId ? `/api/v1/patients/${patientId}/` : '/api/v1/patients/';
+    const method = patientId ? 'PUT' : 'POST';
+
+    try {
+        const resp = await fetch(url, {
+            method, headers: {'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-CSRFToken':csrfToken},
+            body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+            document.getElementById('formAlert').innerHTML = `
+                <div class="form-success">
+                    <i class="bi bi-check-circle-fill" style="flex-shrink:0;font-size:1.1rem;"></i>
+                    Patient ${patientId?'updated':'registered'} successfully! MRN: <strong>${data.mrn}</strong>
+                </div>`;
+            if (!patientId) { document.getElementById('patientForm').reset(); document.getElementById('mrn').value = ''; }
+            window.scrollTo({top:0,behavior:'smooth'});
+        } else {
+            let errMsg = Object.entries(data).map(([k,v])=>`${k}: ${Array.isArray(v)?v.join(', '):v}`).join(' · ');
+            document.getElementById('formAlert').innerHTML = `<div class="form-error-box"><i class="bi bi-exclamation-triangle-fill" style="flex-shrink:0;"></i>${errMsg}</div>`;
+        }
+    } catch(err) {
+        document.getElementById('formAlert').innerHTML = `<div class="form-error-box"><i class="bi bi-wifi-off" style="flex-shrink:0;"></i>Network error. Please try again.</div>`;
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-check2-circle"></i> ${patientId?'Update Patient':'Register Patient'}`;
+    }
+});
+
+if (!patientId && !document.getElementById('mrn').value) {
+    document.getElementById('mrn').value = 'PAT-' + Date.now().toString().slice(-8);
+}
+</script>
+{% endblock %}

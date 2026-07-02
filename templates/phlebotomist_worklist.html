@@ -1,0 +1,559 @@
+{% extends "base.html" %}
+{% block title %}Phlebotomist Worklist – LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Page theme ── */
+  :root {
+    --ph-amber:    #F59E0B;
+    --ph-amber-lt: #FEF3C7;
+    --ph-blue:     #3B82F6;
+    --ph-blue-lt:  #EFF6FF;
+    --ph-green:    #10B981;
+    --ph-green-lt: #D1FAE5;
+    --ph-purple:   #8B5CF6;
+    --ph-purple-lt:#EDE9FE;
+    --ph-slate:    #64748B;
+    --ph-border:   #E2E8F0;
+  }
+
+  /* ── Hero header ── */
+  .page-hero {
+    background: linear-gradient(135deg, #1E3A5F 0%, #0D2137 60%, #162032 100%);
+    border-radius: 16px; padding: 28px 32px; color: #fff;
+    margin-bottom: 24px; position: relative; overflow: hidden;
+  }
+  .page-hero::before {
+    content:''; position:absolute; top:-40px; right:-40px;
+    width:200px; height:200px; background:rgba(59,130,246,.12); border-radius:50%;
+  }
+  .page-hero h3 { font-weight:700; letter-spacing:-.3px; margin:0; }
+  .page-hero p  { color:#94A3B8; margin:4px 0 0; font-size:.875rem; }
+
+  /* ── Stat pills ── */
+  .stat-pills { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+  .stat-pill {
+    display:flex; align-items:center; gap:10px;
+    background:#fff; border-radius:12px; padding:14px 20px;
+    flex:1; min-width:130px; box-shadow:0 1px 3px rgba(0,0,0,.06);
+    border:1px solid var(--ph-border); transition:transform .15s;
+  }
+  .stat-pill:hover { transform:translateY(-2px); }
+  .pill-icon {
+    width:40px; height:40px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+  }
+  .pill-val { font-size:1.5rem; font-weight:700; line-height:1; }
+  .pill-lbl { font-size:.72rem; color:var(--ph-slate); text-transform:uppercase; letter-spacing:.5px; }
+
+  /* ── Filter card ── */
+  .filter-card {
+    background:#fff; border-radius:12px; padding:16px 20px;
+    margin-bottom:20px; border:1px solid var(--ph-border);
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  .filter-card .form-control, .filter-card .form-select {
+    border-radius:8px; border:1px solid var(--ph-border); font-size:.875rem;
+  }
+  .filter-card .form-control:focus, .filter-card .form-select:focus {
+    border-color:var(--ph-blue); box-shadow:0 0 0 3px rgba(59,130,246,.15);
+  }
+
+  /* ── Orders table card ── */
+  .orders-card {
+    background:#fff; border-radius:14px; border:1px solid var(--ph-border);
+    box-shadow:0 2px 8px rgba(0,0,0,.06); overflow:hidden;
+  }
+  .card-header-bar {
+    padding:16px 20px; border-bottom:1px solid var(--ph-border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-header-bar h6 { font-weight:700; margin:0; font-size:.95rem; }
+
+  /* ── Worklist table ── */
+  .worklist-table { width:100%; border-collapse:collapse; }
+  .worklist-table thead th {
+    padding:11px 16px; font-size:.72rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.6px; color:var(--ph-slate);
+    background:#F8FAFC; border-bottom:2px solid var(--ph-border); white-space:nowrap;
+  }
+  .worklist-table tbody tr.order-row {
+    cursor:pointer; transition:background .12s; border-bottom:1px solid var(--ph-border);
+  }
+  .worklist-table tbody tr.order-row:hover { background:#F8FAFC; }
+  .worklist-table tbody tr.order-row.expanded { background:var(--ph-blue-lt); }
+  .worklist-table td { padding:13px 16px; font-size:.875rem; vertical-align:middle; }
+
+  /* ── Expand chevron ── */
+  .expand-btn {
+    width:28px; height:28px; border-radius:6px; border:1px solid var(--ph-border);
+    background:#fff; display:flex; align-items:center; justify-content:center;
+    transition:all .2s; cursor:pointer; flex-shrink:0;
+  }
+  .expand-btn i { transition:transform .25s; font-size:.9rem; color:var(--ph-slate); }
+  .expanded .expand-btn { background:var(--ph-blue); border-color:var(--ph-blue); }
+  .expanded .expand-btn i { color:#fff; transform:rotate(180deg); }
+
+  /* ── Detail row ── */
+  .detail-row { display:none; }
+  .detail-row.show { display:table-row; }
+  .detail-row td { padding:0 !important; background:#FAFCFF; border-bottom:2px solid var(--ph-blue); }
+  .detail-panel { padding:20px 24px 24px; border-top:3px solid var(--ph-blue); animation:slideDown .2s ease; }
+  @keyframes slideDown {
+    from { opacity:0; transform:translateY(-8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ── Patient info strip ── */
+  .patient-strip {
+    display:flex; align-items:center; gap:16px;
+    background:linear-gradient(90deg,#EFF6FF,#F0FDF4);
+    border:1px solid #BFDBFE; border-radius:10px;
+    padding:12px 18px; margin-bottom:18px; flex-wrap:wrap;
+  }
+  .patient-avatar {
+    width:44px; height:44px; border-radius:50%;
+    background:linear-gradient(135deg,var(--ph-blue),var(--ph-purple));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:1rem; flex-shrink:0;
+  }
+  .field-lbl { font-size:.68rem; color:var(--ph-slate); text-transform:uppercase; letter-spacing:.5px; }
+  .field-val { font-size:.88rem; font-weight:600; color:#1E293B; }
+
+  /* ── Tests section ── */
+  .tests-section-title {
+    font-size:.78rem; font-weight:700; color:var(--ph-slate);
+    text-transform:uppercase; letter-spacing:.6px; margin-bottom:10px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .test-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px;
+  }
+  .test-card {
+    background:#fff; border:1px solid var(--ph-border); border-radius:10px;
+    padding:14px 16px; border-left:4px solid var(--ph-blue); transition:box-shadow .15s;
+  }
+  .test-card:hover { box-shadow:0 4px 12px rgba(59,130,246,.12); }
+  .tc-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .tc-code {
+    font-family:'Courier New',monospace; font-size:.78rem; font-weight:700;
+    background:var(--ph-blue-lt); color:var(--ph-blue); padding:2px 8px; border-radius:5px;
+  }
+  .tc-name { font-weight:600; font-size:.9rem; color:#1E293B; margin-bottom:6px; }
+  .tc-meta { display:flex; gap:8px; flex-wrap:wrap; }
+  .tc-meta-chip { font-size:.72rem; padding:2px 8px; border-radius:20px; font-weight:500; white-space:nowrap; }
+  .chip-unit  { background:#EDE9FE; color:#5B21B6; }
+  .chip-range { background:#D1FAE5; color:#065F46; }
+
+  /* ── Notes box ── */
+  .notes-box {
+    margin-top:16px; padding:12px 16px; background:#FFFBEB;
+    border:1px solid #FCD34D; border-radius:8px; font-size:.85rem;
+    color:#78350F; display:flex; gap:8px; align-items:flex-start;
+  }
+
+  /* ── Action footer ── */
+  .action-footer { margin-top:20px; display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+
+  /* ── Status badges ── */
+  .status-badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 10px; border-radius:20px; font-size:.75rem; font-weight:600;
+  }
+  .status-1 { background:var(--ph-blue-lt);   color:#1D4ED8; }
+  .status-2 { background:var(--ph-amber-lt);   color:#92400E; }
+  .status-3 { background:var(--ph-purple-lt);  color:#5B21B6; }
+  .status-4 { background:var(--ph-green-lt);   color:#065F46; }
+
+  /* ── Collect button ── */
+  .btn-collect {
+    background:linear-gradient(135deg,#F59E0B,#D97706); color:#fff;
+    border:none; border-radius:8px; padding:9px 20px; font-weight:600;
+    font-size:.875rem; display:flex; align-items:center; gap:6px;
+    transition:all .2s; box-shadow:0 2px 8px rgba(245,158,11,.35); cursor:pointer;
+  }
+  .btn-collect:hover {
+    background:linear-gradient(135deg,#D97706,#B45309);
+    transform:translateY(-1px); box-shadow:0 4px 14px rgba(245,158,11,.4);
+  }
+  .btn-done {
+    background:var(--ph-green-lt); color:var(--ph-green);
+    border:1px solid #6EE7B7; border-radius:8px; padding:9px 18px;
+    font-weight:600; font-size:.875rem; display:flex; align-items:center; gap:6px;
+  }
+
+  /* ── MRN tag ── */
+  .mrn-tag {
+    font-family:monospace; font-size:.78rem; background:#F1F5F9; color:#334155;
+    padding:2px 7px; border-radius:5px; border:1px solid #E2E8F0;
+  }
+
+  /* ── Empty state ── */
+  .empty-state { text-align:center; padding:60px 20px; color:var(--ph-slate); }
+  .es-icon { font-size:3rem; color:#CBD5E1; margin-bottom:12px; }
+
+  @media (max-width:768px) {
+    .page-hero { padding:20px 18px; }
+    .stat-pills { gap:8px; }
+    .test-grid { grid-template-columns:1fr; }
+    .worklist-table thead th:nth-child(5),
+    .worklist-table td:nth-child(5) { display:none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<div class="page-hero">
+  <div class="d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <div style="width:46px;height:46px;background:rgba(245,158,11,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-droplet-half text-warning fs-4"></i>
+      </div>
+      <div>
+        <h3>Phlebotomist Worklist</h3>
+        <p>Review ordered tests and confirm sample collection — click any row to expand test details</p>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-2" onclick="loadOrders()" id="refreshBtn">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+  </div>
+</div>
+
+<!-- ── Stat Pills ── -->
+<div class="stat-pills">
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:var(--ph-blue-lt)"><i class="bi bi-clipboard-check" style="color:var(--ph-blue)"></i></div>
+    <div><div class="pill-val" id="statOrdered">–</div><div class="pill-lbl">Ordered</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:var(--ph-amber-lt)"><i class="bi bi-droplet" style="color:var(--ph-amber)"></i></div>
+    <div><div class="pill-val" id="statCollected">–</div><div class="pill-lbl">Collected</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:var(--ph-purple-lt)"><i class="bi bi-flask" style="color:var(--ph-purple)"></i></div>
+    <div><div class="pill-val" id="statInLab">–</div><div class="pill-lbl">In-Lab</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:var(--ph-green-lt)"><i class="bi bi-check-circle" style="color:var(--ph-green)"></i></div>
+    <div><div class="pill-val" id="statCompleted">–</div><div class="pill-lbl">Completed</div></div>
+  </div>
+</div>
+
+<!-- ── Filters ── -->
+<div class="filter-card">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3 col-6">
+      <label class="form-label mb-1" style="font-size:.8rem;font-weight:600;color:#475569">Status</label>
+      <select class="form-select form-select-sm" id="statusFilter" onchange="loadOrders()">
+        <option value="1" selected>🔵 Ordered</option>
+        <option value="">All Statuses</option>
+        <option value="2">🟡 Collected</option>
+        <option value="3">🟣 In-Lab</option>
+        <option value="4">🟢 Completed</option>
+      </select>
+    </div>
+    <div class="col-md-4 col-6">
+      <label class="form-label mb-1" style="font-size:.8rem;font-weight:600;color:#475569">Patient MRN</label>
+      <div class="input-group input-group-sm">
+        <span class="input-group-text" style="border-radius:8px 0 0 8px;border:1px solid #E2E8F0;background:#F8FAFC">
+          <i class="bi bi-search text-muted"></i>
+        </span>
+        <input type="text" class="form-control" id="mrnFilter" placeholder="Search by MRN…"
+               style="border-radius:0 8px 8px 0" oninput="clearTimeout(window._phlT);window._phlT=setTimeout(loadOrders,280)" onkeydown="if(event.key==='Enter')loadOrders()">
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <label class="form-label mb-1" style="font-size:.8rem;font-weight:600;color:#475569">Date</label>
+      <input type="date" class="form-control form-control-sm" id="dateFilter" onchange="loadOrders()">
+    </div>
+    <div class="col-md-2 col-6">
+      <button class="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-1" onclick="loadOrders()">
+        <i class="bi bi-funnel"></i> Filter
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Orders Table ── -->
+<div class="orders-card">
+  <div class="card-header-bar">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-table text-primary"></i>
+      <h6>Sample Collection Queue</h6>
+      <span class="badge rounded-pill bg-primary ms-1" id="orderCount" style="font-size:.72rem">–</span>
+    </div>
+    <div style="font-size:.78rem;color:var(--ph-slate)">
+      <i class="bi bi-hand-index-thumb me-1"></i>Click a row to view test details
+    </div>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="worklist-table">
+      <thead>
+        <tr>
+          <th style="width:36px"></th>
+          <th>Order No.</th>
+          <th>Patient</th>
+          <th>Tests</th>
+          <th>Ordered At</th>
+          <th>Status</th>
+          <th style="text-align:right;padding-right:20px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="ordersTableBody">
+        <tr><td colspan="7">
+          <div class="empty-state">
+            <div class="es-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div>Loading orders…</div>
+          </div>
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ── Constants ── */
+const STATUS_LABEL = {1:'Ordered', 2:'Collected', 3:'In-Lab', 4:'Completed'};
+const STATUS_ICON  = {1:'bi-clipboard-check', 2:'bi-droplet-fill', 3:'bi-flask', 4:'bi-check-circle-fill'};
+
+/* ── Initials helper ── */
+function initials(name) {
+  return (name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+}
+
+/* ── Load orders ── */
+async function loadOrders() {
+  const status = document.getElementById('statusFilter').value;
+  const mrn    = document.getElementById('mrnFilter').value.trim();
+  const date   = document.getElementById('dateFilter').value;
+  const btn    = document.getElementById('refreshBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+  let url = '/api/v1/orders/?';
+  if (status) url += `status=${status}&`;
+  if (mrn)    url += `mrn=${encodeURIComponent(mrn)}&`;
+  if (date)   url += `date=${date}&`;
+
+  const tbody = document.getElementById('ordersTableBody');
+  tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="es-icon"><i class="bi bi-hourglass-split"></i></div><div>Loading…</div></div></td></tr>';
+
+  try {
+    const resp = await fetch(url, { headers: {'Authorization':'Bearer '+accessToken} });
+    const data = await resp.json();
+    document.getElementById('orderCount').textContent = data.count || (data.results||[]).length;
+    renderTable(data.results || []);
+    loadStats(); // async, don't await
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="es-icon" style="color:#FCA5A5"><i class="bi bi-wifi-off"></i></div><div style="color:#EF4444">Failed to load orders. Check your connection.</div></div></td></tr>';
+  } finally {
+    btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
+  }
+}
+
+/* ── Load stat counts ── */
+async function loadStats() {
+  const map = {1:'statOrdered', 2:'statCollected', 3:'statInLab', 4:'statCompleted'};
+  for (const [s, elId] of Object.entries(map)) {
+    try {
+      const r = await fetch(`/api/v1/orders/?status=${s}`, { headers: {'Authorization':'Bearer '+accessToken} });
+      const d = await r.json();
+      document.getElementById(elId).textContent = d.count || (d.results||[]).length;
+    } catch { document.getElementById(elId).textContent = '–'; }
+  }
+}
+
+/* ── Render table rows ── */
+function renderTable(orders) {
+  const tbody = document.getElementById('ordersTableBody');
+  if (!orders.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="es-icon"><i class="bi bi-inbox"></i></div><div>No orders found for the selected filters.</div><div style="font-size:.8rem;margin-top:4px">Try changing the status filter or clearing the date.</div></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = '';
+  orders.forEach(o => {
+    const canCollect = o.order_status === 1;
+    const ini = initials(o.patient_name);
+
+    /* Main row */
+    const mainRow = document.createElement('tr');
+    mainRow.className = 'order-row';
+    mainRow.id = `row-${o.id}`;
+    mainRow.setAttribute('onclick', `toggleDetail(${o.id})`);
+    mainRow.innerHTML = `
+      <td>
+        <div class="expand-btn" id="chevron-${o.id}"><i class="bi bi-chevron-down"></i></div>
+      </td>
+      <td>
+        <span style="font-family:monospace;font-weight:700;color:#1E40AF;font-size:.88rem">${o.order_no}</span>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.75rem;flex-shrink:0">${ini}</div>
+          <div>
+            <div style="font-weight:600;font-size:.875rem;color:#1E293B">${o.patient_name}</div>
+            <span class="mrn-tag">${o.patient_mrn}</span>
+          </div>
+        </div>
+      </td>
+      <td>
+        <span style="background:#EFF6FF;color:#1D4ED8;padding:4px 10px;border-radius:20px;font-size:.78rem;font-weight:600">
+          <i class="bi bi-grid me-1"></i>${o.test_count} test${o.test_count!==1?'s':''}
+        </span>
+      </td>
+      <td>
+        <div style="font-size:.82rem;color:#475569">${new Date(o.ordered_at).toLocaleDateString()}</div>
+        <div style="font-size:.75rem;color:#94A3B8">${new Date(o.ordered_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
+      </td>
+      <td>
+        <span class="status-badge status-${o.order_status}">
+          <i class="bi ${STATUS_ICON[o.order_status]}"></i>${STATUS_LABEL[o.order_status]}
+        </span>
+      </td>
+      <td style="text-align:right;padding-right:16px">
+        ${canCollect
+          ? `<button class="btn-collect" onclick="event.stopPropagation();collectSample(${o.id},'${o.order_no}')">
+               <i class="bi bi-droplet-half"></i>Collect Sample
+             </button>`
+          : `<div class="btn-done"><i class="bi bi-check-circle-fill"></i>Done</div>`
+        }
+      </td>`;
+    tbody.appendChild(mainRow);
+
+    /* Detail row */
+    const detailRow = document.createElement('tr');
+    detailRow.className = 'detail-row';
+    detailRow.id = `detail-${o.id}`;
+    const cell = document.createElement('td');
+    cell.colSpan = 7;
+    cell.innerHTML = buildDetailPanel(o);
+    detailRow.appendChild(cell);
+    tbody.appendChild(detailRow);
+  });
+}
+
+/* ── Build detail panel HTML ── */
+function buildDetailPanel(o) {
+  const age       = o.patient_age    ? `${o.patient_age} yrs` : '–';
+  const gender    = o.patient_gender || '–';
+  const orderedBy = o.ordered_by_name || '–';
+  const ini       = initials(o.patient_name);
+  const lines     = o.lines || [];
+
+  let html = `<div class="detail-panel">
+    <!-- Patient strip -->
+    <div class="patient-strip">
+      <div class="patient-avatar">${ini}</div>
+      <div style="display:flex;gap:28px;flex-wrap:wrap;flex:1">
+        <div><div class="field-lbl">Patient Name</div><div class="field-val">${o.patient_name}</div></div>
+        <div><div class="field-lbl">MRN</div><div class="field-val"><span class="mrn-tag">${o.patient_mrn}</span></div></div>
+        <div><div class="field-lbl">Age / Gender</div><div class="field-val">${age} · ${gender}</div></div>
+        <div><div class="field-lbl">Ordered By</div><div class="field-val">${orderedBy}</div></div>
+        <div><div class="field-lbl">Order No.</div><div class="field-val" style="font-family:monospace;color:#1D4ED8">${o.order_no}</div></div>
+      </div>
+    </div>
+
+    <!-- Tests -->
+    <div class="tests-section-title">
+      <i class="bi bi-flask text-primary"></i>
+      Tests Requested
+      <span style="background:#EFF6FF;color:#1D4ED8;padding:1px 8px;border-radius:10px;font-size:.72rem">${lines.length}</span>
+    </div>`;
+
+  if (!lines.length) {
+    html += `<div style="color:#94A3B8;font-size:.85rem;padding:8px 0"><i class="bi bi-info-circle me-1"></i>No test details available.</div>`;
+  } else {
+    html += `<div class="test-grid">`;
+    lines.forEach(line => {
+      /* Colour-code by sample type */
+      const st   = (line.sample_type||'').toLowerCase();
+      let sc='#F1F5F9', tc='#334155';
+      if (st.includes('blood')) { sc='#FEE2E2'; tc='#991B1B'; }
+      else if (st.includes('urine')) { sc='#FEF9C3'; tc='#854D0E'; }
+      else if (st.includes('swab'))  { sc='#DCFCE7'; tc='#166534'; }
+
+      html += `
+        <div class="test-card">
+          <div class="tc-header">
+            <span class="tc-code">${line.assay_code||'–'}</span>
+            ${line.sample_type ? `<span style="font-size:.72rem;color:#64748B"><i class="bi bi-eyedropper me-1"></i>${line.sample_type}</span>` : ''}
+          </div>
+          <div class="tc-name">${line.assay_name||'–'}</div>
+          <div class="tc-meta">
+            ${line.sample_type ? `<span class="tc-meta-chip" style="background:${sc};color:${tc}"><i class="bi bi-droplet me-1"></i>${line.sample_type}</span>` : ''}
+            ${line.unit        ? `<span class="tc-meta-chip chip-unit">Unit: ${line.unit}</span>` : ''}
+            ${line.normal_range? `<span class="tc-meta-chip chip-range"><i class="bi bi-bar-chart me-1"></i>Ref: ${line.normal_range}</span>` : ''}
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  /* Notes */
+  if (o.notes) {
+    html += `<div class="notes-box"><i class="bi bi-sticky" style="flex-shrink:0;margin-top:2px"></i>
+      <div><strong>Clinical Notes:</strong> ${o.notes}</div></div>`;
+  }
+
+  /* Secondary collect button inside panel (only if orderable) */
+  if (o.order_status === 1) {
+    html += `<div class="action-footer">
+      <span style="font-size:.8rem;color:#64748B"><i class="bi bi-info-circle me-1"></i>Confirm all tubes are labelled before collecting.</span>
+      <button class="btn-collect" onclick="collectSample(${o.id},'${o.order_no}')">
+        <i class="bi bi-droplet-half"></i>Confirm &amp; Collect Sample
+      </button>
+    </div>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+/* ── Toggle expand/collapse ── */
+function toggleDetail(orderId) {
+  const mainRow   = document.getElementById(`row-${orderId}`);
+  const detailRow = document.getElementById(`detail-${orderId}`);
+  const isOpen    = detailRow.classList.contains('show');
+
+  /* Close all */
+  document.querySelectorAll('.detail-row.show').forEach(r => r.classList.remove('show'));
+  document.querySelectorAll('.order-row.expanded').forEach(r => r.classList.remove('expanded'));
+
+  if (!isOpen) {
+    detailRow.classList.add('show');
+    mainRow.classList.add('expanded');
+    mainRow.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+}
+
+/* ── Collect sample ── */
+async function collectSample(orderId, orderNo) {
+  if (!confirm(`Confirm sample collection for order ${orderNo}?`)) return;
+  try {
+    const resp = await fetch(`/api/v1/orders/${orderId}/collect/`, {
+      method: 'PATCH',
+      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+accessToken },
+    });
+    const data = await resp.json();
+    if (resp.ok) {
+      showToast(`✓ Sample collected for ${orderNo}!`, 'success');
+      loadOrders();
+    } else {
+      showToast(data.detail || 'Collection failed.', 'danger');
+    }
+  } catch(e) {
+    showToast('Network error. Please try again.', 'danger');
+  }
+}
+
+/* ── Init ── */
+document.getElementById('dateFilter').value = new Date().toISOString().split('T')[0];
+loadOrders();
+</script>
+{% endblock %}

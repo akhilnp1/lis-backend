@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}User Management – LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+  .role-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700;
+  }
+  .rp-admin       { background: #FEE2E2; color: #991B1B; }
+  .rp-physician   { background: #DBEAFE; color: #1D4ED8; }
+  .rp-nurse       { background: #CFFAFE; color: #164E63; }
+  .rp-phlebotomist{ background: #FEF3C7; color: #92400E; }
+  .rp-labtech     { background: #D1FAE5; color: #065F46; }
+
+  .emp-id { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; background: var(--surface-3); color: var(--text-secondary); padding: 3px 7px; border-radius: 5px; border: 1px solid var(--border); }
+  .user-avatar-sm { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 0.8rem; flex-shrink: 0; }
+
+  /* Modal sections */
+  .modal-sect-title { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .modal-sect-title:first-child { margin-top: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-hero animate-fade-up">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="hero-icon" style="background:rgba(239,68,68,0.15);">
+        <i class="bi bi-person-gear" style="color:#FCA5A5;font-size:1.2rem;"></i>
+      </div>
+      <div>
+        <div class="page-hero-title">User Management</div>
+        <div class="page-hero-sub">Create and manage system users and roles</div>
+      </div>
+    </div>
+    <button class="btn-lis btn-primary-lis" data-bs-toggle="modal" data-bs-target="#addUserModal">
+      <i class="bi bi-person-plus"></i> Add User
+    </button>
+  </div>
+</div>
+
+<div id="userAlert" style="margin-bottom:12px;"></div>
+
+<!-- Stats row -->
+<div class="stat-pills animate-fade-up delay-1" style="margin-bottom:20px;">
+  {% regroup users by role as role_groups %}
+  {% for role_group in role_groups %}
+  <div class="stat-pill" style="min-width:0;flex:none;padding:12px 18px;">
+    <div>
+      <div style="font-size:1.3rem;font-weight:800;font-family:'JetBrains Mono',monospace;">{{ role_group.list|length }}</div>
+      <div style="font-size:0.66rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">{{ role_group.grouper }}</div>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="stat-pill" style="min-width:0;flex:none;padding:12px 18px;border-color:#BFDBFE;background:#EFF6FF;">
+    <div>
+      <div style="font-size:1.3rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:#1D4ED8;">{{ users|length }}</div>
+      <div style="font-size:0.66rem;color:#3B82F6;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;">Total Users</div>
+    </div>
+  </div>
+</div>
+
+<!-- Users table -->
+<div class="card-modern animate-fade-up delay-2">
+  <div class="card-header-modern">
+    <div class="card-header-title"><i class="bi bi-people"></i> System Users</div>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="lis-table">
+      <thead>
+        <tr>
+          <th>User</th><th>Employee ID</th><th>Username</th>
+          <th>Role</th><th>Department</th><th>Phone</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr style="animation:fadeUp 0.3s ease {{ forloop.counter0|floatformat:2 }}s backwards;">
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="user-avatar-sm" style="background:linear-gradient(135deg,
+                {% if user.role == 'Admin' %}#DC2626,#EF4444
+                {% elif user.role == 'Physician' %}#1D4ED8,#3B82F6
+                {% elif user.role == 'Nurse' %}#0891B2,#06B6D4
+                {% elif user.role == 'Phlebotomist' %}#D97706,#F59E0B
+                {% else %}#059669,#10B981{% endif %});">
+                {{ user.full_name|first|upper }}
+              </div>
+              <div style="font-weight:600;font-size:0.875rem;">{{ user.full_name }}</div>
+            </div>
+          </td>
+          <td><span class="emp-id">{{ user.employee_id }}</span></td>
+          <td style="font-size:0.85rem;color:var(--text-secondary);">{{ user.auth_user.username }}</td>
+          <td>
+            <span class="role-pill
+              {% if user.role == 'Admin' %}rp-admin
+              {% elif user.role == 'Physician' %}rp-physician
+              {% elif user.role == 'Nurse' %}rp-nurse
+              {% elif user.role == 'Phlebotomist' %}rp-phlebotomist
+              {% else %}rp-labtech{% endif %}">
+              <i class="bi bi-{% if user.role == 'Admin' %}shield-check{% elif user.role == 'Physician' %}heart-pulse{% elif user.role == 'Nurse' %}bandaid{% elif user.role == 'Phlebotomist' %}droplet{% else %}flask{% endif %}"></i>
+              {{ user.role }}
+            </span>
+          </td>
+          <td style="font-size:0.85rem;color:var(--text-secondary);">{{ user.department|default:"–" }}</td>
+          <td style="font-size:0.85rem;color:var(--text-secondary);">{{ user.phone|default:"–" }}</td>
+          <td>
+            <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:0.7rem;font-weight:700;{% if user.status == 'Active' %}background:#DCFCE7;color:#166534;{% else %}background:#F1F5F9;color:#475569;{% endif %}">
+              <span style="width:5px;height:5px;border-radius:50%;background:{% if user.status == 'Active' %}#22C55E{% else %}#94A3B8{% endif %};"></span>
+              {{ user.status }}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">
+          <div class="empty-state"><i class="bi bi-people empty-icon"></i><div class="empty-title">No users found</div></div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="font-weight:700;display:flex;align-items:center;gap:8px;">
+          <i class="bi bi-person-plus" style="color:var(--accent);"></i> Create New User
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="addUserAlert"></div>
+
+        <div class="modal-sect-title">Account Credentials</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="lis-label">Username <span style="color:var(--accent-red);">*</span></label>
+            <div class="input-icon-wrap"><i class="bi bi-person in-icon"></i><input type="text" class="lis-input" id="newUsername"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="lis-label">Email <span style="color:var(--accent-red);">*</span></label>
+            <div class="input-icon-wrap"><i class="bi bi-envelope in-icon"></i><input type="email" class="lis-input" id="newEmail"></div>
+          </div>
+          <div class="col-12">
+            <label class="lis-label">Password <span style="color:var(--accent-red);">*</span></label>
+            <div class="input-icon-wrap"><i class="bi bi-lock in-icon"></i><input type="password" class="lis-input" id="newPassword" minlength="8" placeholder="Min. 8 characters"></div>
+          </div>
+        </div>
+
+        <div class="modal-sect-title">Staff Information</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="lis-label">Full Name <span style="color:var(--accent-red);">*</span></label>
+            <input type="text" class="lis-input" id="newFullName">
+          </div>
+          <div class="col-md-6">
+            <label class="lis-label">Employee ID <span style="color:var(--accent-red);">*</span></label>
+            <input type="text" class="lis-input" id="newEmpId">
+          </div>
+          <div class="col-md-6">
+            <label class="lis-label">Role <span style="color:var(--accent-red);">*</span></label>
+            <select class="lis-select" id="newRole">
+              <option value="Admin">Admin</option>
+              <option value="Physician">Physician</option>
+              <option value="Nurse" selected>Nurse</option>
+              <option value="Phlebotomist">Phlebotomist</option>
+              <option value="LabTechnician">Lab Technician</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="lis-label">Designation <span style="color:var(--accent-red);">*</span></label>
+            <input type="text" class="lis-input" id="newDesig" placeholder="e.g. Senior Nurse">
+          </div>
+          <div class="col-md-6">
+            <label class="lis-label">Department</label>
+            <input type="text" class="lis-input" id="newDept" placeholder="e.g. Pathology">
+          </div>
+          <div class="col-md-6">
+            <label class="lis-label">Phone</label>
+            <div class="input-icon-wrap"><i class="bi bi-telephone in-icon"></i><input type="tel" class="lis-input" id="newPhone"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-lis btn-secondary-lis" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-lis btn-primary-lis" id="saveUserBtn"><i class="bi bi-person-check"></i> Create User</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('saveUserBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('saveUserBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;border-width:2px;"></span> Creating…';
+
+  const payload = {
+    username: document.getElementById('newUsername').value.trim(),
+    email: document.getElementById('newEmail').value.trim(),
+    password: document.getElementById('newPassword').value,
+    employee_id: document.getElementById('newEmpId').value.trim(),
+    full_name: document.getElementById('newFullName').value.trim(),
+    role: document.getElementById('newRole').value,
+    designation: document.getElementById('newDesig').value.trim(),
+    department: document.getElementById('newDept').value.trim(),
+    phone: document.getElementById('newPhone').value.trim(),
+  };
+  const resp = await fetch('/api/v1/users/',{
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},
+    body: JSON.stringify(payload),
+  });
+  const data = await resp.json();
+  if (resp.ok) {
+    showToast('User created successfully!','success');
+    setTimeout(()=>location.reload(),900);
+  } else {
+    document.getElementById('addUserAlert').innerHTML =
+      `<div class="lis-alert a-danger" style="margin-bottom:12px;"><i class="bi bi-exclamation-triangle"></i>${JSON.stringify(data)}</div>`;
+    btn.disabled=false; btn.innerHTML='<i class="bi bi-person-check"></i> Create User';
+  }
+});
+</script>
+{% endblock %}

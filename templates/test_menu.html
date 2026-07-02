@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+{% block title %}Test Catalogue – LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Menu accordion */
+  .menu-panel {
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); margin-bottom: 12px;
+    overflow: hidden; box-shadow: var(--shadow-sm); transition: var(--tr);
+    animation: fadeUp 0.35s ease backwards;
+  }
+  .menu-panel:hover { box-shadow: var(--shadow-md); }
+
+  .menu-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px; cursor: pointer; transition: var(--tr);
+    user-select: none;
+  }
+  .menu-header:hover { background: var(--surface-2); }
+
+  .menu-code-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 800;
+    background: linear-gradient(135deg, #1D4ED8, #3B82F6);
+    color: #fff; padding: 4px 10px; border-radius: 8px; flex-shrink: 0;
+  }
+  .menu-name { font-weight: 700; font-size: 0.93rem; flex: 1; }
+  .menu-dept-chip {
+    font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+    background: var(--surface-3); color: var(--text-secondary);
+  }
+  .menu-count-chip {
+    font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+    background: #EFF6FF; color: #1D4ED8;
+  }
+  .menu-status-chip {
+    font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+  }
+  .menu-chevron { color: var(--text-muted); transition: transform 0.25s ease; flex-shrink: 0; }
+  .menu-chevron.open { transform: rotate(180deg); }
+
+  /* Assay table inside accordion */
+  .assay-panel { display: none; border-top: 1px solid var(--border); }
+  .assay-panel.show { display: block; animation: slideDown 0.2s ease; }
+  .assay-table { width: 100%; border-collapse: collapse; }
+  .assay-table th {
+    padding: 9px 16px; font-size: 0.63rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--text-muted); background: var(--surface-2);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .assay-table td { padding: 11px 16px; vertical-align: middle; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+  .assay-table tr:last-child td { border-bottom: none; }
+  .assay-table tr:hover td { background: #F8FAFC; }
+  .assay-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.78rem; background: #EFF6FF; color: #1D4ED8; padding: 2px 7px; border-radius: 5px; }
+  .sample-chip { font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 12px; }
+
+  /* Empty state inside accordion */
+  .no-assays { padding: 28px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+
+  /* Modal form */
+  .modal-field { margin-bottom: 16px; }
+  .modal-section-title {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-hero animate-fade-up">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="hero-icon" style="background:rgba(245,158,11,0.18);">
+        <i class="bi bi-grid" style="color:#FCD34D;font-size:1.2rem;"></i>
+      </div>
+      <div>
+        <div class="page-hero-title">Test Catalogue</div>
+        <div class="page-hero-sub">Manage test menus and individual assays</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-lis btn-secondary-lis" data-bs-toggle="modal" data-bs-target="#addMenuModal">
+        <i class="bi bi-folder-plus"></i> Add Menu
+      </button>
+      <button class="btn-lis btn-primary-lis" data-bs-toggle="modal" data-bs-target="#addAssayModal">
+        <i class="bi bi-plus-lg"></i> Add Assay
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="catalogAlert" style="margin-bottom:12px;"></div>
+
+{% if not menus %}
+<div class="card-modern animate-fade-up delay-1">
+  <div class="empty-state" style="padding:56px;">
+    <i class="bi bi-grid empty-icon"></i>
+    <div class="empty-title">No test menus yet</div>
+    <div class="empty-sub">Click "Add Menu" to create your first test menu</div>
+    <button class="btn-lis btn-primary-lis" style="margin-top:16px;" data-bs-toggle="modal" data-bs-target="#addMenuModal">
+      <i class="bi bi-folder-plus"></i> Add First Menu
+    </button>
+  </div>
+</div>
+{% else %}
+
+{% for menu in menus %}
+<div class="menu-panel" style="animation-delay:{{ forloop.counter0|floatformat:2 }}s;">
+  <div class="menu-header" onclick="toggleMenu('menu-{{ menu.id }}', 'chev-{{ menu.id }}')">
+    <span class="menu-code-badge">{{ menu.menu_code }}</span>
+    <span class="menu-name">{{ menu.menu_name }}</span>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <span class="menu-dept-chip"><i class="bi bi-building" style="margin-right:3px;"></i>{{ menu.department }}</span>
+      <span class="menu-count-chip"><i class="bi bi-flask" style="margin-right:3px;"></i>{{ menu.assays.count }} assay{{ menu.assays.count|pluralize }}</span>
+      <span class="menu-status-chip {% if menu.status == 'Active' %}s-completed{% else %}s-collected{% endif %}">
+        {{ menu.status }}
+      </span>
+    </div>
+    <i class="bi bi-chevron-down menu-chevron {% if forloop.first %}open{% endif %}" id="chev-{{ menu.id }}"></i>
+  </div>
+
+  <div class="assay-panel {% if forloop.first %}show{% endif %}" id="menu-{{ menu.id }}">
+    {% if menu.assays.all %}
+    <div style="overflow-x:auto;">
+      <table class="assay-table">
+        <thead>
+          <tr>
+            <th>Code</th><th>Assay Name</th><th>Sample Type</th>
+            <th>TAT</th><th>Normal Range</th><th>Unit</th><th>Price</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for assay in menu.assays.all %}
+          <tr>
+            <td><span class="assay-code">{{ assay.assay_code }}</span></td>
+            <td style="font-weight:600;">{{ assay.assay_name }}</td>
+            <td>
+              <span class="sample-chip" style="
+                {% if 'Blood' in assay.sample_type %}background:#FEE2E2;color:#991B1B;
+                {% elif 'Urine' in assay.sample_type %}background:#FEF9C3;color:#854D0E;
+                {% elif 'Swab' in assay.sample_type %}background:#DCFCE7;color:#166534;
+                {% else %}background:var(--surface-3);color:var(--text-secondary);{% endif %}">
+                {{ assay.sample_type }}
+              </span>
+            </td>
+            <td style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;">
+              {% if assay.tat_hours %}{{ assay.tat_hours }}h{% else %}–{% endif %}
+            </td>
+            <td style="font-size:0.8rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">{{ assay.normal_range|default:"–" }}</td>
+            <td style="font-size:0.8rem;color:var(--text-muted);">{{ assay.unit|default:"–" }}</td>
+            <td style="font-size:0.8rem;">{% if assay.price %}<span style="font-weight:600;">${{ assay.price }}</span>{% else %}–{% endif %}</td>
+            <td>
+              <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:0.68rem;font-weight:700;{% if assay.status == 'Active' %}background:#DCFCE7;color:#166534;{% else %}background:#F1F5F9;color:#475569;{% endif %}">
+                <span style="width:5px;height:5px;border-radius:50%;background:{% if assay.status == 'Active' %}#22C55E{% else %}#94A3B8{% endif %};"></span>
+                {{ assay.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="no-assays">
+      <i class="bi bi-flask" style="font-size:1.8rem;color:#CBD5E1;display:block;margin-bottom:8px;"></i>
+      No assays in this menu yet.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- Add Menu Modal -->
+<div class="modal fade" id="addMenuModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="font-weight:700;display:flex;align-items:center;gap:8px;">
+          <i class="bi bi-folder-plus" style="color:var(--accent);"></i> Add Test Menu
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="menuFormAlert"></div>
+        <div class="modal-field">
+          <label class="lis-label">Menu Code <span style="color:var(--accent-red);">*</span></label>
+          <input type="text" class="lis-input" id="menuCode" placeholder="e.g. HAEM" maxlength="20">
+        </div>
+        <div class="modal-field">
+          <label class="lis-label">Menu Name <span style="color:var(--accent-red);">*</span></label>
+          <input type="text" class="lis-input" id="menuName" placeholder="e.g. Haematology Panel">
+        </div>
+        <div class="modal-field">
+          <label class="lis-label">Department <span style="color:var(--accent-red);">*</span></label>
+          <select class="lis-select" id="menuDept">
+            <option>Serology</option><option>Haematology</option>
+            <option>Biochemistry</option><option>Microbiology</option>
+            <option>Immunology</option><option>Other</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label class="lis-label">Description</label>
+          <textarea class="lis-input" id="menuDesc" rows="2" style="resize:vertical;" placeholder="Brief description of this panel…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-lis btn-secondary-lis" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-lis btn-primary-lis" id="saveMenuBtn"><i class="bi bi-check2"></i> Save Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Assay Modal -->
+<div class="modal fade" id="addAssayModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="font-weight:700;display:flex;align-items:center;gap:8px;">
+          <i class="bi bi-flask" style="color:var(--accent);"></i> Add Assay
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="assayFormAlert"></div>
+        <div class="modal-section-title">Basic Info</div>
+        <div class="row g-3" style="margin-bottom:16px;">
+          <div class="col-md-6">
+            <label class="lis-label">Test Menu <span style="color:var(--accent-red);">*</span></label>
+            <select class="lis-select" id="assayMenu">
+              {% for menu in menus %}<option value="{{ menu.id }}">{{ menu.menu_code }} – {{ menu.menu_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="lis-label">Assay Code <span style="color:var(--accent-red);">*</span></label>
+            <input type="text" class="lis-input" id="assayCode" placeholder="e.g. CBC" maxlength="20">
+          </div>
+          <div class="col-12">
+            <label class="lis-label">Assay Name <span style="color:var(--accent-red);">*</span></label>
+            <input type="text" class="lis-input" id="assayName" placeholder="Full test name">
+          </div>
+        </div>
+        <div class="modal-section-title">Sample & Timing</div>
+        <div class="row g-3" style="margin-bottom:16px;">
+          <div class="col-md-4">
+            <label class="lis-label">Sample Type <span style="color:var(--accent-red);">*</span></label>
+            <select class="lis-select" id="assaySample">
+              <option>Blood</option><option>Urine</option><option>Swab</option>
+              <option>Stool</option><option>CSF</option><option>Other</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="lis-label">TAT (hours)</label>
+            <input type="number" class="lis-input" id="assayTat" placeholder="24" min="1">
+          </div>
+          <div class="col-md-4">
+            <label class="lis-label">Price</label>
+            <input type="number" class="lis-input" id="assayPrice" placeholder="0.00" step="0.01" min="0">
+          </div>
+        </div>
+        <div class="modal-section-title">Reference Values</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="lis-label">Normal Range</label>
+            <input type="text" class="lis-input" id="assayRange" placeholder="e.g. 4.5–11.0">
+          </div>
+          <div class="col-md-6">
+            <label class="lis-label">Unit</label>
+            <input type="text" class="lis-input" id="assayUnit" placeholder="e.g. g/dL">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-lis btn-secondary-lis" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-lis btn-success-lis" id="saveAssayBtn"><i class="bi bi-flask"></i> Save Assay</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleMenu(panelId, chevId) {
+  const panel = document.getElementById(panelId);
+  const chev  = document.getElementById(chevId);
+  const isOpen = panel.classList.contains('show');
+  // Close all
+  document.querySelectorAll('.assay-panel.show').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.menu-chevron.open').forEach(c=>c.classList.remove('open'));
+  if (!isOpen) { panel.classList.add('show'); chev.classList.add('open'); }
+}
+
+document.getElementById('saveMenuBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('saveMenuBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;border-width:2px;"></span> Saving…';
+
+  const payload = {
+    menu_code: document.getElementById('menuCode').value.trim().toUpperCase(),
+    menu_name: document.getElementById('menuName').value.trim(),
+    department: document.getElementById('menuDept').value,
+    description: document.getElementById('menuDesc').value.trim()||null,
+    status: 'Active',
+  };
+  const resp = await fetch('/api/v1/tests/menus/',{
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},
+    body:JSON.stringify(payload),
+  });
+  const data = await resp.json();
+  if (resp.ok) { showToast('Test menu created!','success'); setTimeout(()=>location.reload(),900); }
+  else {
+    document.getElementById('menuFormAlert').innerHTML = `<div class="lis-alert a-danger"><i class="bi bi-exclamation-triangle"></i>${JSON.stringify(data)}</div>`;
+    btn.disabled=false; btn.innerHTML='<i class="bi bi-check2"></i> Save Menu';
+  }
+});
+
+document.getElementById('saveAssayBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('saveAssayBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;border-width:2px;"></span> Saving…';
+
+  const payload = {
+    menu: parseInt(document.getElementById('assayMenu').value),
+    assay_code: document.getElementById('assayCode').value.trim().toUpperCase(),
+    assay_name: document.getElementById('assayName').value.trim(),
+    sample_type: document.getElementById('assaySample').value,
+    tat_hours: document.getElementById('assayTat').value||null,
+    price: document.getElementById('assayPrice').value||null,
+    normal_range: document.getElementById('assayRange').value.trim()||null,
+    unit: document.getElementById('assayUnit').value.trim()||null,
+    status: 'Active',
+  };
+  const resp = await fetch('/api/v1/tests/assays/',{
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},
+    body:JSON.stringify(payload),
+  });
+  const data = await resp.json();
+  if (resp.ok) { showToast('Assay created!','success'); setTimeout(()=>location.reload(),900); }
+  else {
+    document.getElementById('assayFormAlert').innerHTML = `<div class="lis-alert a-danger"><i class="bi bi-exclamation-triangle"></i>${JSON.stringify(data)}</div>`;
+    btn.disabled=false; btn.innerHTML='<i class="bi bi-flask"></i> Save Assay';
+  }
+});
+</script>
+{% endblock %}

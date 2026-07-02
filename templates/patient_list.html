@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Patient Registry – LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+  .search-card { background:var(--surface); border-radius:var(--radius-lg); border:1px solid var(--border); padding:18px 20px; margin-bottom:20px; }
+  .patient-avatar { width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.73rem;flex-shrink:0; }
+  .action-row { display:flex;gap:6px;align-items:center; }
+  .btn-table-action { display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:7px;font-size:0.76rem;font-weight:600;text-decoration:none;border:1px solid;transition:var(--tr); }
+  .bta-edit { background:var(--surface-2);color:var(--accent);border-color:#BFDBFE; }
+  .bta-edit:hover { background:#EFF6FF;color:#1D4ED8; }
+  .bta-order { background:var(--surface-2);color:var(--accent-green);border-color:#BBF7D0; }
+  .bta-order:hover { background:#DCFCE7;color:#065F46; }
+  .pagination-bar { padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between; }
+  .page-info { font-size:0.78rem;color:var(--text-muted); }
+  .page-btn { display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);font-size:0.8rem;font-weight:600;cursor:pointer;transition:var(--tr); }
+  .page-btn:hover:not(:disabled) { background:var(--surface-3);color:var(--accent);border-color:#BFDBFE; }
+  .page-btn:disabled { opacity:0.4;cursor:not-allowed; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-hero animate-fade-up">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="hero-icon" style="background:rgba(139,92,246,0.18);">
+        <i class="bi bi-people" style="color:#A78BFA;font-size:1.2rem;"></i>
+      </div>
+      <div>
+        <div class="page-hero-title">Patient Registry</div>
+        <div class="page-hero-sub">Search and manage patient records</div>
+      </div>
+    </div>
+    <a href="/patients/register/" class="btn-lis btn-primary-lis">
+      <i class="bi bi-person-plus"></i> Register Patient
+    </a>
+  </div>
+</div>
+
+<!-- Search & Filter -->
+<div class="search-card animate-fade-up delay-1">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-6">
+      <label class="lis-label">Search Patients</label>
+      <div class="input-icon-wrap">
+        <i class="bi bi-search in-icon"></i>
+        <input type="text" class="lis-input" id="searchInput" placeholder="Search by MRN or patient name…">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="lis-label">Status</label>
+      <select class="lis-select" id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button class="btn-lis btn-secondary-lis w-100" id="clearSearch" style="justify-content:center;padding:9px 14px;">
+        <i class="bi bi-x-circle"></i> Clear
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card-modern animate-fade-up delay-2">
+  <div class="card-header-modern">
+    <div class="card-header-title">
+      <i class="bi bi-people"></i> Patients
+      <span style="background:var(--surface-3);color:var(--text-muted);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;" id="totalCount">–</span>
+    </div>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="lis-table">
+      <thead>
+        <tr>
+          <th>MRN</th><th>Patient Name</th><th>Age</th><th>Gender</th>
+          <th>Nationality</th><th>Status</th><th style="text-align:right;padding-right:20px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="patientTable">
+        <tr><td colspan="7">
+          <div class="empty-state" style="padding:40px;">
+            <span class="spinner-border" style="color:var(--accent);margin-bottom:12px;display:block;margin-left:auto;margin-right:auto;"></span>
+            <div class="empty-title">Loading patients…</div>
+          </div>
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination-bar">
+    <span class="page-info" id="pageInfo">–</span>
+    <div style="display:flex;gap:6px;">
+      <button class="page-btn" id="prevPage" disabled><i class="bi bi-chevron-left"></i> Prev</button>
+      <button class="page-btn" id="nextPage" disabled>Next <i class="bi bi-chevron-right"></i></button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentPage = 1, searchQuery = '', statusFilter = '', debounceTimer;
+
+async function loadPatients() {
+    let url = `/api/v1/patients/?page=${currentPage}`;
+    if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
+    if (statusFilter) url += `&status=${statusFilter}`;
+
+    const tbody = document.getElementById('patientTable');
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state" style="padding:32px;"><span class="spinner-border" style="color:var(--accent);display:block;margin:0 auto 12px;"></span><div class="empty-title">Loading…</div></div></td></tr>`;
+
+    try {
+        const resp = await fetch(url, {headers:{'Authorization':'Bearer '+accessToken}});
+        const data = await resp.json();
+        document.getElementById('totalCount').textContent = (data.count||0) + ' patients';
+        document.getElementById('pageInfo').textContent =
+            data.count ? `Showing ${((currentPage-1)*20)+1}–${Math.min(currentPage*20,data.count)} of ${data.count}` : '0 results';
+        document.getElementById('prevPage').disabled = !data.previous;
+        document.getElementById('nextPage').disabled = !data.next;
+        renderTable(data.results||[]);
+    } catch(e) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-wifi-off empty-icon" style="color:#FCA5A5;"></i><div class="empty-title" style="color:#EF4444;">Failed to load patients</div></div></td></tr>`;
+    }
+}
+
+function renderTable(patients) {
+    const tbody = document.getElementById('patientTable');
+    if (!patients.length) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-search empty-icon"></i><div class="empty-title">No patients found</div><div class="empty-sub">Try adjusting your search criteria</div></div></td></tr>`;
+        return;
+    }
+    tbody.innerHTML = patients.map((p,i) => {
+        const ini = (p.patient_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+        const isActive = p.status === 'Active';
+        return `<tr style="animation:fadeUp 0.3s ease ${i*0.03}s backwards;">
+            <td><span class="mrn-tag">${p.mrn}</span></td>
+            <td>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="patient-avatar">${ini}</div>
+                    <div style="font-weight:600;font-size:0.875rem;">${p.patient_name}</div>
+                </div>
+            </td>
+            <td style="font-size:0.875rem;">${p.age}<span style="color:var(--text-muted);font-size:0.75rem;"> yrs</span></td>
+            <td style="font-size:0.875rem;">${p.gender}</td>
+            <td style="font-size:0.875rem;color:var(--text-secondary);">${p.nationality||'–'}</td>
+            <td>
+                <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:0.7rem;font-weight:700;${isActive?'background:#DCFCE7;color:#166534;':'background:#F1F5F9;color:#475569;'}">
+                    <span style="width:5px;height:5px;border-radius:50%;background:${isActive?'#22C55E':'#94A3B8'};"></span>
+                    ${p.status}
+                </span>
+            </td>
+            <td style="text-align:right;padding-right:16px;">
+                <div class="action-row" style="justify-content:flex-end;">
+                    <a href="/patients/${p.id}/" class="btn-table-action bta-edit"><i class="bi bi-pencil"></i> Edit</a>
+                    <a href="/orders/entry/?patient=${p.id}" class="btn-table-action bta-order"><i class="bi bi-clipboard-plus"></i> Order</a>
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+document.getElementById('searchInput').addEventListener('input', function () {
+    clearTimeout(debounceTimer);
+    searchQuery = this.value.trim(); currentPage = 1;
+    debounceTimer = setTimeout(loadPatients, 380);
+});
+document.getElementById('statusFilter').addEventListener('change', function () {
+    statusFilter = this.value; currentPage = 1; loadPatients();
+});
+document.getElementById('clearSearch').addEventListener('click', () => {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('statusFilter').value = '';
+    searchQuery = ''; statusFilter = ''; currentPage = 1; loadPatients();
+});
+document.getElementById('prevPage').addEventListener('click', () => { currentPage--; loadPatients(); });
+document.getElementById('nextPage').addEventListener('click', () => { currentPage++; loadPatients(); });
+
+loadPatients();
+</script>
+{% endblock %}

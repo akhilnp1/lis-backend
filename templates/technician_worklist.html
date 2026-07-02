@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block title %}Technician Worklist – LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Order card */
+  .order-card {
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+    margin-bottom: 14px; overflow: hidden; transition: var(--tr);
+    animation: fadeUp 0.35s ease backwards;
+  }
+  .order-card:hover { box-shadow: var(--shadow-md); }
+
+  .order-card-header {
+    padding: 15px 20px; display: flex;
+    align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; cursor: pointer;
+  }
+  .order-card-header:hover { background: var(--surface-2); }
+
+  .oc-left { display: flex; align-items: center; gap: 14px; }
+  .oc-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 0.82rem; flex-shrink: 0;
+  }
+  .oc-order-no { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1D4ED8; font-size: 0.88rem; }
+  .oc-patient { font-weight: 600; font-size: 0.9rem; }
+  .oc-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Result panel */
+  .result-panel { border-top: 1px solid var(--border); background: var(--surface-2); }
+  .result-panel-inner { padding: 20px 22px; animation: slideDown 0.25s ease; }
+
+  /* Result table */
+  .result-table { width: 100%; border-collapse: collapse; }
+  .result-table th {
+    padding: 9px 12px; font-size: 0.65rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted);
+    background: var(--surface-3); border-bottom: 2px solid var(--border); white-space: nowrap;
+  }
+  .result-table td { padding: 10px 12px; vertical-align: middle; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+  .result-table tr:last-child td { border-bottom: none; }
+  .result-table tr:hover td { background: rgba(59,130,246,0.03); }
+
+  .result-input {
+    width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 0.84rem; font-family: inherit; background: var(--surface);
+    transition: var(--tr); outline: none;
+  }
+  .result-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .result-select {
+    width: 80px; padding: 7px 8px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 0.82rem; font-family: inherit; background: var(--surface); outline: none; transition: var(--tr);
+  }
+  .result-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+  .assay-code-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; background: #EFF6FF; color: #1D4ED8; padding: 2px 7px; border-radius: 5px; }
+  .sample-chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+
+  /* Filter bar */
+  .filter-bar {
+    background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border);
+    padding: 16px 20px; margin-bottom: 20px;
+  }
+
+  /* Collapse chevron */
+  .chevron { transition: transform 0.25s ease; font-size: 0.9rem; color: var(--text-muted); }
+  .chevron.open { transform: rotate(180deg); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-hero animate-fade-up">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="hero-icon" style="background:rgba(16,185,129,0.18);">
+        <i class="bi bi-flask" style="color:#34D399;font-size:1.2rem;"></i>
+      </div>
+      <div>
+        <div class="page-hero-title">Lab Technician Worklist</div>
+        <div class="page-hero-sub">Receive samples and enter test results</div>
+      </div>
+    </div>
+    <button class="btn-lis btn-secondary-lis" onclick="loadOrders()" id="refreshBtn">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+  </div>
+</div>
+
+<!-- Stat pills -->
+<div class="stat-pills">
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:#FEF3C7;"><i class="bi bi-droplet-fill" style="color:#F59E0B;"></i></div>
+    <div><div class="pill-val" id="statCollected">–</div><div class="pill-lbl">Collected</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:#F3E8FF;"><i class="bi bi-flask" style="color:#8B5CF6;"></i></div>
+    <div><div class="pill-val" id="statInLab">–</div><div class="pill-lbl">In-Lab</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="pill-icon" style="background:#DCFCE7;"><i class="bi bi-check-circle" style="color:#10B981;"></i></div>
+    <div><div class="pill-val" id="statCompleted">–</div><div class="pill-lbl">Completed</div></div>
+  </div>
+</div>
+
+<!-- Filter bar -->
+<div class="filter-bar animate-fade-up delay-1">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-3 col-6">
+      <label class="lis-label">Status</label>
+      <select class="lis-select" id="statusFilter" onchange="loadOrders()">
+        <option value="2" selected>🟡 Collected</option>
+        <option value="">All Statuses</option>
+        <option value="3">🟣 In-Lab</option>
+        <option value="4">🟢 Completed</option>
+      </select>
+    </div>
+    <div class="col-md-4 col-6">
+      <label class="lis-label">Patient MRN</label>
+      <div class="input-icon-wrap">
+        <i class="bi bi-search in-icon"></i>
+        <input type="text" class="lis-input" id="mrnFilter" placeholder="Search by MRN…"
+               oninput="clearTimeout(window._techT);window._techT=setTimeout(loadOrders,280)" onkeydown="if(event.key==='Enter')loadOrders()">
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <label class="lis-label">Date</label>
+      <input type="date" class="lis-input" id="dateFilter" onchange="loadOrders()">
+    </div>
+    <div class="col-md-2 col-6">
+      <button class="btn-lis btn-primary-lis w-100" onclick="loadOrders()" style="justify-content:center;">
+        <i class="bi bi-funnel"></i> Filter
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Orders container -->
+<div id="ordersContainer">
+  <div class="empty-state">
+    <span class="spinner-border" style="color:var(--accent);display:block;margin:0 auto 14px;"></span>
+    <div class="empty-title">Loading orders…</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const STATUS_MAP = {
+  1:{label:'Ordered',cls:'s-ordered'},2:{label:'Collected',cls:'s-collected'},
+  3:{label:'In-Lab',cls:'s-inlab'},4:{label:'Completed',cls:'s-completed'}
+};
+
+async function loadOrders() {
+  const status = document.getElementById('statusFilter').value;
+  const mrn    = document.getElementById('mrnFilter').value.trim();
+  const date   = document.getElementById('dateFilter').value;
+  const btn    = document.getElementById('refreshBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;border-width:2px;"></span> Loading';
+
+  let url = '/api/v1/orders/?';
+  if (status) url += `status=${status}&`;
+  if (mrn)    url += `mrn=${encodeURIComponent(mrn)}&`;
+  if (date)   url += `date=${date}&`;
+
+  document.getElementById('ordersContainer').innerHTML = `<div class="empty-state"><span class="spinner-border" style="color:var(--accent);display:block;margin:0 auto 14px;"></span><div class="empty-title">Loading…</div></div>`;
+
+  try {
+    const resp = await fetch(url,{headers:{'Authorization':'Bearer '+accessToken}});
+    const data = await resp.json();
+    renderOrders(data.results||[]);
+    loadStats();
+  } catch(e) {
+    document.getElementById('ordersContainer').innerHTML = `<div class="empty-state"><i class="bi bi-wifi-off empty-icon" style="color:#FCA5A5;"></i><div class="empty-title" style="color:#EF4444;">Failed to load orders</div></div>`;
+  } finally {
+    btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
+  }
+}
+
+async function loadStats() {
+  const ids = [{s:2,el:'statCollected'},{s:3,el:'statInLab'},{s:4,el:'statCompleted'}];
+  for (const {s,el} of ids) {
+    try {
+      const r = await fetch(`/api/v1/orders/?status=${s}`,{headers:{'Authorization':'Bearer '+accessToken}});
+      const d = await r.json();
+      document.getElementById(el).textContent = d.count||0;
+    } catch { document.getElementById(el).textContent='–'; }
+  }
+}
+
+function renderOrders(orders) {
+  const container = document.getElementById('ordersContainer');
+  if (!orders.length) {
+    container.innerHTML = `<div class="empty-state"><i class="bi bi-inbox empty-icon"></i><div class="empty-title">No orders found</div><div class="empty-sub">Try adjusting the status filter or date</div></div>`;
+    return;
+  }
+  container.innerHTML = '';
+  orders.forEach((o,i) => {
+    const s = STATUS_MAP[o.order_status]||{label:'Unknown',cls:'s-ordered'};
+    const ini = (o.patient_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const card = document.createElement('div');
+    card.className = 'order-card';
+    card.style.animationDelay = (i*0.04)+'s';
+    card.id = `oc-${o.id}`;
+
+    let actionBtn = '';
+    if (o.order_status===2) {
+      actionBtn = `<button class="btn-lis btn-amber-lis btn-sm-lis" onclick="event.stopPropagation();markInLab(${o.id},'${o.order_no}')"><i class="bi bi-flask"></i> Mark In-Lab</button>`;
+    } else if (o.order_status===3) {
+      actionBtn = `<button class="btn-lis btn-primary-lis btn-sm-lis" id="toggle-btn-${o.id}" onclick="event.stopPropagation();togglePanel(${o.id})"><i class="bi bi-pencil-square"></i> Enter Results</button>`;
+    } else if (o.order_status===4) {
+      actionBtn = `<a href="/orders/${o.id}/report/" target="_blank" class="btn-lis btn-success-lis btn-sm-lis"><i class="bi bi-file-earmark-text"></i> View Report</a>`;
+    }
+
+    card.innerHTML = `
+      <div class="order-card-header" onclick="o.order_status===3?togglePanel(${o.id}):null">
+        <div class="oc-left">
+          <div class="oc-avatar">${ini}</div>
+          <div>
+            <div class="oc-order-no">${o.order_no}</div>
+            <div class="oc-patient">${o.patient_name}
+              <span class="mrn-tag" style="margin-left:6px;">${o.patient_mrn}</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;">
+              <i class="bi bi-grid" style="margin-right:4px;"></i>${o.test_count} test${o.test_count!==1?'s':''}
+              &nbsp;·&nbsp; ${new Date(o.ordered_at).toLocaleDateString()} ${new Date(o.ordered_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+            </div>
+          </div>
+        </div>
+        <div class="oc-right">
+          <span class="status-pill ${s.cls}">${s.label}</span>
+          ${actionBtn}
+          ${o.order_status===3?`<i class="bi bi-chevron-down chevron" id="chevron-${o.id}"></i>`:''}
+        </div>
+      </div>
+      <div class="result-panel" id="panel-${o.id}" style="display:none;">
+        <div class="result-panel-inner" id="panel-body-${o.id}">
+          <div class="empty-state" style="padding:28px;"><span class="spinner-border" style="color:var(--accent);display:block;margin:0 auto 10px;width:24px;height:24px;"></span><div class="empty-title">Loading tests…</div></div>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+async function markInLab(orderId, orderNo) {
+  if (!confirm(`Mark order ${orderNo} as In-Lab?`)) return;
+  const resp = await fetch(`/api/v1/orders/${orderId}/receive/`,{
+    method:'PATCH',headers:{'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'}
+  });
+  const data = await resp.json();
+  if (resp.ok) { showToast(`${orderNo} marked In-Lab.`,'success'); loadOrders(); }
+  else showToast(data.detail||'Error','danger');
+}
+
+async function togglePanel(orderId) {
+  const panel = document.getElementById(`panel-${orderId}`);
+  const chevron = document.getElementById(`chevron-${orderId}`);
+  const isOpen = panel.style.display !== 'none';
+  // Close all
+  document.querySelectorAll('.result-panel').forEach(p => p.style.display='none');
+  document.querySelectorAll('.chevron').forEach(c => c.classList.remove('open'));
+  if (!isOpen) {
+    panel.style.display = '';
+    chevron?.classList.add('open');
+    await loadResultForm(orderId);
+  }
+}
+
+async function loadResultForm(orderId) {
+  const body = document.getElementById(`panel-body-${orderId}`);
+  try {
+    const [oResp, rResp] = await Promise.all([
+      fetch(`/api/v1/orders/${orderId}/`,{headers:{'Authorization':'Bearer '+accessToken}}),
+      fetch(`/api/v1/orders/${orderId}/results/`,{headers:{'Authorization':'Bearer '+accessToken}})
+    ]);
+    const order = await oResp.json();
+    const existingResults = rResp.ok ? await rResp.json() : [];
+    const existingMap = {};
+    existingResults.forEach(r => { existingMap[r.assay] = r; });
+
+    const sampleColors = {
+      blood:  {bg:'#FEE2E2',color:'#991B1B'},
+      urine:  {bg:'#FEF9C3',color:'#854D0E'},
+      swab:   {bg:'#DCFCE7',color:'#166534'},
+      stool:  {bg:'#FEF3C7',color:'#92400E'},
+    };
+    function sampleStyle(st='') {
+      const k = Object.keys(sampleColors).find(k=>st.toLowerCase().includes(k));
+      return k ? sampleColors[k] : {bg:'#F1F5F9',color:'#475569'};
+    }
+
+    body.innerHTML = `
+      <div style="overflow-x:auto;">
+        <table class="result-table">
+          <thead><tr>
+            <th>Assay</th><th>Sample Type</th><th style="min-width:130px;">Result *</th>
+            <th style="min-width:80px;">Unit</th><th>Reference Range</th><th>Flag</th><th>Remarks</th>
+          </tr></thead>
+          <tbody>
+            ${order.lines.map(line => {
+              const ex = existingMap[line.assay]||{};
+              const sc = sampleStyle(line.sample_type||'');
+              return `<tr>
+                <td>
+                  <span class="assay-code-badge">${line.assay_code}</span>
+                  <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:3px;">${line.assay_name}</div>
+                </td>
+                <td><span class="sample-chip" style="background:${sc.bg};color:${sc.color};">${line.sample_type||'–'}</span></td>
+                <td><input type="text" class="result-input" id="result-${orderId}-${line.assay}" value="${ex.result_value||''}" placeholder="Enter value" required></td>
+                <td><input type="text" class="result-input" style="width:78px;" id="unit-${orderId}-${line.assay}" value="${ex.unit||line.unit||''}"></td>
+                <td style="font-size:0.8rem;color:var(--text-muted);">${line.normal_range||'–'}</td>
+                <td>
+                  <select class="result-select" id="flag-${orderId}-${line.assay}">
+                    <option value="">–</option>
+                    <option value="N" ${ex.flag==='N'?'selected':''}>N</option>
+                    <option value="H" ${ex.flag==='H'?'selected':''}>H</option>
+                    <option value="L" ${ex.flag==='L'?'selected':''}>L</option>
+                    <option value="CR" ${ex.flag==='CR'?'selected':''}>CR</option>
+                  </select>
+                </td>
+                <td><input type="text" class="result-input" style="min-width:120px;" id="rem-${orderId}-${line.assay}" value="${ex.remarks||''}" placeholder="Remarks"></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
+        <button class="btn-lis btn-success-lis" onclick="saveResults(${orderId}, ${JSON.stringify(order.lines).replace(/"/g,'&quot;')})">
+          <i class="bi bi-check2-circle"></i> Save All Results
+        </button>
+        <span style="font-size:0.78rem;color:var(--text-muted);"><i class="bi bi-info-circle"></i> All result fields are required before saving</span>
+      </div>`;
+  } catch(e) {
+    body.innerHTML = `<div class="empty-state" style="padding:24px;"><i class="bi bi-exclamation-triangle empty-icon" style="color:#FCA5A5;"></i><div class="empty-title" style="color:#EF4444;">Failed to load tests</div></div>`;
+  }
+}
+
+async function saveResults(orderId, lines) {
+  const results = lines.map(line => ({
+    order: orderId,
+    assay: line.assay,
+    result_value: document.getElementById(`result-${orderId}-${line.assay}`).value.trim(),
+    unit: document.getElementById(`unit-${orderId}-${line.assay}`).value.trim()||null,
+    flag: document.getElementById(`flag-${orderId}-${line.assay}`).value||null,
+    remarks: document.getElementById(`rem-${orderId}-${line.assay}`).value.trim()||null,
+  }));
+
+  const empty = results.filter(r=>!r.result_value);
+  if (empty.length) { showToast('Please fill in all result values.','warning'); return; }
+
+  const resp = await fetch(`/api/v1/orders/${orderId}/results/`,{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'},
+    body:JSON.stringify({results}),
+  });
+  const data = await resp.json();
+  if (resp.ok) {
+    showToast(data.detail||'Results saved successfully!','success');
+    loadOrders();
+  } else {
+    showToast(JSON.stringify(data),'danger');
+  }
+}
+
+document.getElementById('dateFilter').value = new Date().toISOString().split('T')[0];
+loadOrders();
+</script>
+{% endblock %}

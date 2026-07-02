@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIS – Sign In</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            background: #060E1C;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Animated background */
+        .bg-scene {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        }
+        .bg-orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(80px); opacity: 0.18;
+            animation: floatOrb 8s ease-in-out infinite;
+        }
+        .orb-1 {
+            width: 500px; height: 500px; top: -120px; left: -100px;
+            background: radial-gradient(circle, #1D4ED8, #3B82F6);
+            animation-duration: 10s;
+        }
+        .orb-2 {
+            width: 400px; height: 400px; bottom: -80px; right: -80px;
+            background: radial-gradient(circle, #6D28D9, #8B5CF6);
+            animation-duration: 12s; animation-delay: 2s;
+        }
+        .orb-3 {
+            width: 280px; height: 280px; top: 40%; left: 40%;
+            background: radial-gradient(circle, #0891B2, #06B6D4);
+            animation-duration: 9s; animation-delay: 1s;
+            opacity: 0.1;
+        }
+
+        /* Grid overlay */
+        .bg-grid {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.05); }
+            66% { transform: translate(-20px, 30px) scale(0.95); }
+        }
+
+        /* Login card */
+        .login-wrapper {
+            position: relative; z-index: 10;
+            width: 100%; max-width: 420px; padding: 20px;
+            animation: fadeUp 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-card {
+            background: rgba(14, 22, 40, 0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 38px 36px;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(59,130,246,0.08);
+            backdrop-filter: blur(20px);
+        }
+
+        .brand-area {
+            text-align: center; margin-bottom: 32px;
+        }
+        .brand-icon {
+            width: 58px; height: 58px; border-radius: 16px;
+            background: linear-gradient(135deg, #1D4ED8, #3B82F6);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; color: #fff; margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(59,130,246,0.4);
+            animation: pulse-icon 3s ease-in-out infinite;
+        }
+        @keyframes pulse-icon {
+            0%, 100% { box-shadow: 0 8px 24px rgba(59,130,246,0.4); }
+            50% { box-shadow: 0 8px 36px rgba(59,130,246,0.65); }
+        }
+        .brand-title {
+            font-size: 1.35rem; font-weight: 800; color: #fff;
+            letter-spacing: -0.4px; line-height: 1.2;
+        }
+        .brand-sub { font-size: 0.82rem; color: #64748B; margin-top: 5px; }
+
+        /* Error alert */
+        .login-error {
+            background: rgba(239,68,68,0.12);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 10px; padding: 11px 14px;
+            color: #FCA5A5; font-size: 0.82rem; font-weight: 500;
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 20px; animation: fadeUp 0.3s ease;
+        }
+
+        /* Form fields */
+        .field-group { margin-bottom: 18px; }
+        .field-label {
+            display: block; font-size: 0.76rem; font-weight: 600;
+            color: #94A3B8; margin-bottom: 7px; letter-spacing: 0.2px;
+        }
+        .field-wrap { position: relative; }
+        .field-input {
+            width: 100%; padding: 11px 14px 11px 42px;
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 11px;
+            color: #fff; font-size: 0.885rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+        .field-input::placeholder { color: #3D5575; }
+        .field-input:focus {
+            border-color: #3B82F6;
+            background: rgba(59,130,246,0.08);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        .field-icon {
+            position: absolute; left: 13px; top: 50%;
+            transform: translateY(-50%);
+            color: #4B6280; font-size: 0.95rem; pointer-events: none;
+            transition: color 0.2s;
+        }
+        .field-wrap:focus-within .field-icon { color: #3B82F6; }
+
+        /* Password toggle */
+        .pwd-toggle {
+            position: absolute; right: 12px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none; cursor: pointer;
+            color: #4B6280; font-size: 0.9rem; padding: 4px;
+            transition: color 0.2s;
+        }
+        .pwd-toggle:hover { color: #94A3B8; }
+        .field-input.has-toggle { padding-right: 40px; }
+
+        /* Submit button */
+        .btn-signin {
+            width: 100%; padding: 12px;
+            background: linear-gradient(135deg, #1D4ED8, #3B82F6);
+            border: none; border-radius: 11px;
+            color: #fff; font-family: inherit;
+            font-size: 0.9rem; font-weight: 700;
+            cursor: pointer; letter-spacing: 0.2px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px rgba(59,130,246,0.35);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: 8px;
+        }
+        .btn-signin:hover {
+            background: linear-gradient(135deg, #1E40AF, #2563EB);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(59,130,246,0.48);
+        }
+        .btn-signin:active { transform: translateY(0); }
+        .btn-signin:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .secure-note {
+            text-align: center; margin-top: 22px;
+            font-size: 0.75rem; color: #334155;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .secure-note i { color: #3B82F6; }
+
+        /* Stat dots at bottom */
+        .stat-dots {
+            display: flex; gap: 6px; justify-content: center; margin-top: 28px;
+        }
+        .stat-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+        .stat-dot:nth-child(1) { background: #3B82F6; animation-delay: 0s; }
+        .stat-dot:nth-child(2) { background: #8B5CF6; animation-delay: 0.3s; }
+        .stat-dot:nth-child(3) { background: #10B981; animation-delay: 0.6s; }
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.4); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-scene">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="brand-area">
+                <div class="brand-icon"><i class="bi bi-activity"></i></div>
+                <div class="brand-title">Laboratory Information System</div>
+                <div class="brand-sub">Sign in to access your workspace</div>
+            </div>
+
+            {% if messages %}
+                {% for msg in messages %}
+                <div class="login-error">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    {{ msg }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" action="/login/" id="loginForm">
+                {% csrf_token %}
+                <div class="field-group">
+                    <label class="field-label">Username</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-person field-icon"></i>
+                        <input type="text" class="field-input" name="username"
+                               placeholder="Enter your username" required autofocus>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Password</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-lock field-icon"></i>
+                        <input type="password" class="field-input has-toggle"
+                               name="password" id="pwdInput"
+                               placeholder="Enter your password" required>
+                        <button type="button" class="pwd-toggle" id="togglePwd">
+                            <i class="bi bi-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-signin" id="signinBtn">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <div class="secure-note">
+                <i class="bi bi-shield-check"></i>
+                Secure clinical system — authorised users only
+            </div>
+        </div>
+        <div class="stat-dots">
+            <div class="stat-dot"></div>
+            <div class="stat-dot"></div>
+            <div class="stat-dot"></div>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('togglePwd').addEventListener('click', function () {
+        const inp = document.getElementById('pwdInput');
+        const icon = document.getElementById('eyeIcon');
+        if (inp.type === 'password') {
+            inp.type = 'text'; icon.className = 'bi bi-eye-slash';
+        } else {
+            inp.type = 'password'; icon.className = 'bi bi-eye';
+        }
+    });
+    document.getElementById('loginForm').addEventListener('submit', function() {
+        const btn = document.getElementById('signinBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;border-width:2px;"></span> Signing in…';
+    });
+    </script>
+</body>
+</html>
